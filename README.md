@@ -20,7 +20,7 @@ uvicorn main:app --reload
 
 - **歌詞生成**：古詩詞或主題提示可帶入華語草稿，由創作者手動撰寫與編修；目前沒有 AI 生成或翻譯 API。
 - **客語字音轉譯**：可編輯華語草稿、海陸客語漢字與拼音；拼音查表使用 `data/hailu_hanzi_pinyin.txt`，未收錄字、異讀及對齊例外均提示人工校訂。華語轉客語漢字仍由創作者手動處理；Gohakka Pro 可朗讀客語漢字，每次最多 300 字。
-- **歌曲生成**：中文曲風詞彙可整理成本地英文 Suno 提示詞。Suno 域外拼音轉換待核定對照表；目前不串接 Suno API。
+- **歌曲生成**：以 `static/tags_config.json` 的六類標籤組裝英文 Suno Style Prompt，含 `Taiwanese Hakka`／腔調／`Clear Articulation` 錨點、200 字元限制、互斥檢查、經典範本、隨機混搭，以及會依樂器和「洗腦副歌」變化的 Lyrics Template。倒字回饋僅存本機 LocalStorage。Suno 域外拼音轉換待核定對照表；目前不串接 Suno API。
 - **創作集錦**：保存創作者名稱、歌曲名稱、客語歌詞、拼音及 Suno 提示詞。沿用 SQLite；作品資料與目前登入者無關，暫無帳號或權限功能。
 
 C 區 Suno 域外拼音轉換仍待對照表；使用者可先手動編輯該欄位。
@@ -36,6 +36,7 @@ C 區 Suno 域外拼音轉換仍待對照表；使用者可先手動編輯該欄
 - `POST /api/hailu/hanzi-to-pinyin`：依使用者提供的字表做最長詞條查找，回傳拼音、未收錄字、異讀及對齊提示。
 - `POST /api/tts`：使用 Gohakka Pro `/v3/pro/audio/speech`。新版只提交使用者按下朗讀的客語漢字；未提交客語拼音，因官方 schema 未列拼音輸入模式。
 - `POST /api/works`、`GET /api/works`、`GET /api/works/{id}`：新增及瀏覽創作集錦。
+- Suno 提示詞標籤及英文映射集中於 `static/tags_config.json`，組裝與防呆邏輯位於 `static/suno_prompt.js`。
 - 舊版相關 API（包含 `/api/hanzi-to-pinyin`、`/api/pinyin-to-viet`）仍保留；舊版 TTS 的拼音按鈕會提示服務不支援文件未列出的拼音來源模式。
 
 新版未發布草稿暫存在瀏覽器 `localStorage`；發布後作品寫入 `data/works.db`。新增的作品欄位為 `creator_name` 與 `suno_romanization`；舊 SQLite 資料庫會在啟動時以加欄位方式相容升級，不會刪除既有作品。

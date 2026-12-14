@@ -1,0 +1,122 @@
+{
+  "settings": {
+    "maxChars": 200,
+    "warningChars": 180,
+    "basePrefix": "Taiwanese Hakka",
+    "baseSuffix": "Clear Articulation",
+    "softConflicts": [
+      { "tags": ["baritone", "mountain_song"], "message": "老男低聲搭配客家山歌腔的高音轉音，音域可能失真。" }
+    ]
+  },
+  "dialects": [
+    { "id": "sixian", "zh": "四縣腔", "en": "Sixian" },
+    { "id": "hailu", "zh": "海陸腔", "en": "Hailu" },
+    { "id": "dapu", "zh": "大埔腔", "en": "Dapu" },
+    { "id": "raoping", "zh": "饒平腔", "en": "Raoping" },
+    { "id": "zhaoan", "zh": "詔安腔", "en": "Zhao'an" }
+  ],
+  "categories": [
+    {
+      "id": "genres", "title": "一、傳統客家與現代曲風", "order": 1, "singleSelect": false, "maxSelect": 2,
+      "tags": [
+        { "id": "hakka_folk", "zh": "客家古調", "en": "Hakka Folk" },
+        { "id": "minor_modal", "zh": "小調", "en": "Pentatonic Minor" },
+        { "id": "acoustic_folk", "zh": "原聲民謠", "en": "Acoustic Folk" },
+        { "id": "mandopop", "zh": "流行", "en": "Mandopop" },
+        { "id": "synth_pop", "zh": "合成器流行", "en": "Synth-pop" },
+        { "id": "rnb", "zh": "節奏藍調", "en": "R&B" },
+        { "id": "lofi", "zh": "低保真嘻哈", "en": "Lo-fi Hip-hop" },
+        { "id": "indie_rock", "zh": "獨立搖滾", "en": "Indie Rock" },
+        { "id": "edm", "zh": "電子舞曲", "en": "EDM", "incompatibleWith": ["old_mountain_song"] },
+        { "id": "jazz", "zh": "爵士樂", "en": "Jazz" },
+        { "id": "city_pop", "zh": "城市流行", "en": "City Pop" },
+        { "id": "orchestral", "zh": "管弦樂", "en": "Orchestral" },
+        { "id": "marching", "zh": "雄壯軍樂", "en": "Marching Band" },
+        { "id": "serenade", "zh": "小夜曲", "en": "Serenade" },
+        { "id": "lullaby", "zh": "童謠", "en": "Lullaby" }
+      ]
+    },
+    {
+      "id": "mood", "title": "二、情緒與氛圍", "order": 2, "singleSelect": false, "maxSelect": 2,
+      "tags": [
+        { "id": "nostalgic", "zh": "思念", "en": "Nostalgic" },
+        { "id": "emotional", "zh": "充滿情感", "en": "Emotional" },
+        { "id": "melancholic", "zh": "憂鬱", "en": "Melancholic" },
+        { "id": "festive", "zh": "歡樂喜慶", "en": "Festive" },
+        { "id": "upbeat", "zh": "輕快", "en": "Upbeat" },
+        { "id": "energetic", "zh": "充滿活力", "en": "Energetic" },
+        { "id": "anthemic", "zh": "充滿力量", "en": "Anthemic" },
+        { "id": "chill", "zh": "放鬆", "en": "Chill" },
+        { "id": "soothing", "zh": "舒緩", "en": "Soothing" },
+        { "id": "tender", "zh": "柔和", "en": "Tender" },
+        { "id": "lyrical", "zh": "優美", "en": "Lyrical" },
+        { "id": "dreamy", "zh": "夢幻", "en": "Dreamy" },
+        { "id": "ethereal", "zh": "空靈", "en": "Ethereal" },
+        { "id": "atmospheric", "zh": "氛圍感", "en": "Atmospheric" },
+        { "id": "dark", "zh": "黑暗", "en": "Dark" }
+      ]
+    },
+    {
+      "id": "tempo", "title": "三、速度節拍", "order": 3, "singleSelect": true,
+      "tags": [
+        { "id": "slow", "zh": "慢板", "en": "Slow" },
+        { "id": "mid", "zh": "中板", "en": "Mid-tempo" },
+        { "id": "fast", "zh": "快板", "en": "Fast", "incompatibleWith": ["old_mountain_song"] }
+      ]
+    },
+    {
+      "id": "trad_instruments", "title": "四、客家八音與傳統國樂器", "order": 4, "singleSelect": false, "maxSelect": 2,
+      "tags": [
+        { "id": "bayin", "zh": "客家八音", "en": "Hakka Bayin", "soloLabel": "Hakka Bayin Ensemble" },
+        { "id": "daguchui", "zh": "大鼓吹", "en": "Suona + Big Drum", "soloLabel": "Suona + Big Drum" },
+        { "id": "suona", "zh": "嗩吶", "en": "Suona", "soloLabel": "Suona Solo" },
+        { "id": "yehu", "zh": "弦仔（胖胡／椰胡）", "en": "Hakka Yehu", "soloLabel": "Hakka Yehu Solo" },
+        { "id": "erhu", "zh": "二胡", "en": "Erhu", "soloLabel": "Erhu Solo" },
+        { "id": "yueqin", "zh": "月琴", "en": "Yueqin", "soloLabel": "Yueqin Solo" },
+        { "id": "sanxian", "zh": "三弦", "en": "Sanxian", "soloLabel": "Sanxian Solo" },
+        { "id": "yangqin", "zh": "揚琴", "en": "Yangqin", "soloLabel": "Yangqin Solo" },
+        { "id": "dizi", "zh": "笛仔（竹笛）", "en": "Bamboo Flute", "soloLabel": "Bamboo Flute Solo" },
+        { "id": "luogu", "zh": "鑼鼓", "en": "Gongs + Drums", "soloLabel": "Gongs + Drums Break" },
+        { "id": "cymbals", "zh": "鈸／小鑼", "en": "Cymbals + Gong", "soloLabel": "Cymbals + Gong Break" },
+        { "id": "wooden_fish", "zh": "木魚", "en": "Wooden Fish", "soloLabel": "Wooden Fish Break" }
+      ]
+    },
+    {
+      "id": "mod_instruments", "title": "五、現代樂器與編曲", "order": 5, "singleSelect": false, "maxSelect": 2,
+      "tags": [
+        { "id": "piano", "zh": "鋼琴抒情曲", "en": "Piano Ballad", "soloLabel": "Piano Solo" },
+        { "id": "acoustic_guitar", "zh": "木吉他", "en": "Acoustic Guitar", "soloLabel": "Acoustic Guitar Solo" },
+        { "id": "electric_guitar", "zh": "電吉他", "en": "Electric Guitar", "soloLabel": "Electric Guitar Solo" },
+        { "id": "synth", "zh": "合成器", "en": "Analog Synth", "soloLabel": "Synth Break" },
+        { "id": "sub_bass", "zh": "重低音", "en": "Sub-bass", "soloLabel": "Sub-bass Break" },
+        { "id": "808", "zh": "808鼓機", "en": "808 Beats", "soloLabel": "808 Drum Break", "incompatibleWith": ["old_mountain_song"] },
+        { "id": "catchy_hook", "zh": "洗腦副歌", "en": "", "isStructureBoost": true }
+      ]
+    },
+    {
+      "id": "vocals", "title": "六、客家傳統唱腔與現代人聲", "order": 6, "singleSelect": false, "maxSelect": 2,
+      "tags": [
+        { "id": "mountain_song", "zh": "客家山歌腔", "en": "Hakka Mountain Vocals" },
+        { "id": "pingban", "zh": "平板調", "en": "Pingban Vocals" },
+        { "id": "old_mountain_song", "zh": "老山歌", "en": "Free-rhythm Folk Chant", "incompatibleWith": ["fast", "edm", "808"] },
+        { "id": "shangezai", "zh": "山歌仔", "en": "Shangezai Vocals" },
+        { "id": "xiaodiao_vocal", "zh": "小調唱腔", "en": "Folk Vocals" },
+        { "id": "tea_opera", "zh": "採茶戲唱腔", "en": "Tea Opera Vocals" },
+        { "id": "folk_duet", "zh": "男女山歌對唱", "en": "Folk Duet" },
+        { "id": "folk_choir", "zh": "客庄大合唱", "en": "Community Choir" },
+        { "id": "female", "zh": "女聲", "en": "Female Vocals", "incompatibleWith": ["male", "baritone"] },
+        { "id": "male", "zh": "男聲", "en": "Male Vocals", "incompatibleWith": ["female", "soprano"] },
+        { "id": "duet", "zh": "男女對唱", "en": "Male + Female Duet" },
+        { "id": "baritone", "zh": "老男低聲", "en": "Deep Baritone", "incompatibleWith": ["female", "soprano"] },
+        { "id": "soprano", "zh": "少女高聲", "en": "Soprano", "incompatibleWith": ["male", "baritone"] },
+        { "id": "kids", "zh": "清純童音", "en": "Children's Choir" },
+        { "id": "spoken", "zh": "唸白", "en": "Spoken Word" }
+      ]
+    }
+  ],
+  "presets": [
+    { "id": "preset_lofi", "name": "跨界客語 Lo-fi", "description": "竹笛、客語女聲與放鬆節奏", "dialect": "sixian", "tagIds": ["hakka_folk", "lofi", "chill", "slow", "dizi", "female"] },
+    { "id": "preset_bayin", "name": "熱鬧客家八音慶典", "description": "八音鑼鼓與男女山歌對唱", "dialect": "hailu", "tagIds": ["hakka_folk", "festive", "fast", "bayin", "luogu", "folk_duet"] },
+    { "id": "preset_ballad", "name": "現代客語抒情民謠", "description": "木吉他、二胡與思念情緒", "dialect": "sixian", "tagIds": ["acoustic_folk", "nostalgic", "slow", "acoustic_guitar", "erhu", "male"] }
+  ]
+}

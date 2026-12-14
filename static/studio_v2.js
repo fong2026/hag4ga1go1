@@ -7,7 +7,7 @@
     section: location.hash.slice(1) || 'lyrics',
     poem: '', topic: '', mandarin: '',
     hakka: '', pinyin: '',
-    styleZh: '', sunoPrompt: '', sunoRomanization: '',
+    styleZh: '', sunoPrompt: '', sunoRomanization: '', styleTagIds: [], dialectId: 'hailu',
     creator: '', title: '',
   };
   let state;
@@ -60,11 +60,7 @@
       ${field('客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}
       ${field('Suno 域外拼音（可編輯）','sunoRomanization',state.sunoRomanization,'待正式外譯表核定後使用',6)}
       <div class="button-row"><button class="btn" type="button" disabled title="正式外譯表待提供">依核定外譯表轉換（待資料）</button></div>
-      <h3>中文曲風關鍵詞</h3>
-      <div class="chiprow">${['現代流行抒情','客家山歌','清新民謠','搖滾樂團','親子兒歌','溫暖鋼琴','木吉他','清亮女聲','歡樂人聲','中慢板','輕快節奏'].map((x,i)=>`<button class="chip" type="button" data-style="${i}">${x}</button>`).join('')}</div>
-      ${field('中文曲風描述','styleZh',state.styleZh,'選擇上方詞語，也可以直接編修',3)}
-      <div class="button-row"><button class="btn secondary" id="makePrompt" type="button">整理成英文 Suno 提示詞</button></div>
-      ${field('英文 Suno 提示詞（可編輯）','sunoPrompt',state.sunoPrompt,'按本地曲風詞彙整理，不呼叫外部 API',4)}
+      <div id="promptBuilder"><div class="empty">載入客語曲風標籤…</div></div>
     </section>
     <section class="panel section-panel" id="section-collection" role="tabpanel">
       <div class="panel-head"><div><h2>D　創作集錦</h2><p class="muted">保存創作者、歌曲名稱、客語歌詞、拼音與 Suno 提示詞。</p></div><span class="tag">輕量保存</span></div>
@@ -75,7 +71,7 @@
       <div id="worksGrid" class="work-grid"><div class="empty">載入作品中…</div></div>
     </section>`;
 
-  const fields = ['poem','topic','mandarin','hakka','pinyin','sunoRomanization','styleZh','sunoPrompt','creator','title'];
+  const fields = ['poem','topic','mandarin','hakka','pinyin','sunoRomanization','creator','title'];
   const bind = (id, keyName = id) => { const el = $('#'+id); if (el) { el.value = state[keyName] || ''; el.addEventListener('input', () => { state[keyName] = el.value; save(); }); } };
   fields.forEach(id => bind(id));
   const syncSource = () => { state.mandarin = $('#sourceMandarin').value; save(); };
@@ -148,32 +144,29 @@
   }));
   $('#copyToHakka').addEventListener('click', () => { state.mandarin = $('#mandarin').value; $('#sourceMandarin').value = state.mandarin; save(); showSection('pronunciation'); });
   $('#copyToSuno').addEventListener('click', () => { state.pinyin = $('#pinyin').value; $('#sunoSource').value = state.pinyin; save(); showSection('song'); });
-  const styles = [
-    ['現代流行抒情','modern Hakka pop ballad'],['客家山歌','Hakka folk melody'],['清新民謠','fresh acoustic folk'],
-    ['搖滾樂團','rock band'],['親子兒歌',"upbeat children's song"],['溫暖鋼琴','warm piano'],
-    ['木吉他','acoustic guitar'],['清亮女聲','clear female vocals'],['歡樂人聲','joyful vocals'],
-    ['中慢板','mid tempo'],['輕快節奏','upbeat tempo']
-  ];
-  $$('[data-style]').forEach(el => el.addEventListener('click', () => {
-    const [zh] = styles[Number(el.dataset.style)];
-    const current = state.styleZh.split(/[、,，]/).map(x => x.trim()).filter(Boolean);
-    if (!current.includes(zh)) current.push(zh);
-    state.styleZh = current.join('、'); $('#styleZh').value = state.styleZh; save();
-  }));
-  $('#makePrompt').addEventListener('click', () => {
-    const picked = state.styleZh.split(/[、,，]/).map(x => x.trim()).filter(Boolean);
-    const translated = picked.map(zh => styles.find(([label]) => label === zh)?.[1]).filter(Boolean);
-    const unknown = picked.filter(zh => !styles.some(([label]) => label === zh));
-    if (!translated.length) return toast('目前只整理已知曲風詞彙，請選擇上方詞語');
-    state.sunoPrompt = [...new Set(translated)].join(', '); $('#sunoPrompt').value = state.sunoPrompt; save();
-    toast(unknown.length ? `已整理已知詞語；其餘請手動補入：${unknown.join('、')}` : '已依本地詞彙表整理，可自行編修');
-  });
-
   async function api(url, options = {}) {
     const response = await fetch(url, options);
     if (!response.ok) throw new Error((await response.text()).slice(0, 240));
     return response.json();
   }
+  async function mountPromptBuilder() {
+    try {
+      const config = await api('/static/tags_config.json');
+      let saved = {tagIds:state.styleTagIds, dialectId:state.dialectId};
+      try { saved = {...saved, ...JSON.parse(localStorage.getItem('hakkaSunoBuilder.v1') || '{}')}; } catch {}
+      const builder = new window.HakkaSunoPromptBuilder(config, saved);
+      builder.mount($('#promptBuilder'), result => {
+        state.styleTagIds = result.tagIds;
+        state.dialectId = result.dialectId;
+        state.styleZh = result.tags.map(tag => tag.zh).join('、');
+        state.sunoPrompt = result.prompt;
+        save();
+      });
+    } catch {
+      $('#promptBuilder').innerHTML = '<div class="status-note pending">標籤設定載入失敗，請重新整理頁面。</div>';
+    }
+  }
+  mountPromptBuilder();
   function workCard(w) {
     return `<article class="work-card"><div class="eyebrow">${esc(w.creator_name || '創作者未填')}</div><h3>${esc(w.title || '未命名作品')}</h3><div class="tag">海陸腔</div><div class="panel"><h4>客語歌詞</h4><pre class="detail-pre">${esc(w.hanzi || '')}</pre><h4>客語拼音</h4><pre class="detail-pre">${esc(w.pinyin || '')}</pre><h4>Suno 域外拼音</h4><pre class="detail-pre">${esc(w.suno_romanization || '')}</pre><h4>Suno 提示詞</h4><pre class="detail-pre">${esc(w.style_prompt || '')}</pre></div></article>`;
   }
@@ -194,9 +187,9 @@
       creator_name: state.creator, title: state.title, icon: '🎵',
       hanzi: $('#hakka').value, pinyin: $('#pinyin').value,
       suno_romanization: $('#sunoRomanization').value,
-      style_prompt: $('#sunoPrompt').value,
+      style_prompt: $('#sunoPrompt')?.value || state.sunoPrompt,
       lyric_prompt: $('#sunoRomanization').value || $('#hakka').value,
-      style_zh: $('#styleZh').value,
+      style_zh: state.styleZh,
     };
     const form = new FormData(); form.append('payload', JSON.stringify(payload));
     const msg = $('#worksMessage'); msg.textContent = '正在保存…';

@@ -1,0 +1,53 @@
+# 客韻新唱——海陸客語歌曲創作平台
+
+以 FastAPI、SQLite 與原生 HTML/CSS/JavaScript 建立的海陸客語歌曲創作平台。前端不需編譯。
+
+## 本地啟動
+
+建議使用 Python 3.11 或 3.12。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python init_sample_excel.py
+uvicorn main:app --reload
+```
+
+瀏覽 `http://127.0.0.1:8000`。健康檢查：`http://127.0.0.1:8000/health`。
+
+## 四大功能
+
+- **歌詞生成**：古詩詞或主題提示可帶入華語草稿，由創作者手動撰寫與編修；目前沒有 AI 生成或翻譯 API。
+- **客語字音轉譯**：可編輯華語草稿、海陸客語漢字與拼音；拼音查表使用 `data/hailu_hanzi_pinyin.txt`，未收錄字、異讀及對齊例外均提示人工校訂。華語轉客語漢字仍由創作者手動處理；Gohakka Pro 可朗讀客語漢字，每次最多 300 字。
+- **歌曲生成**：中文曲風詞彙可整理成本地英文 Suno 提示詞。Suno 域外拼音轉換待核定對照表；目前不串接 Suno API。
+- **創作集錦**：保存創作者名稱、歌曲名稱、客語歌詞、拼音及 Suno 提示詞。沿用 SQLite；作品資料與目前登入者無關，暫無帳號或權限功能。
+
+C 區 Suno 域外拼音轉換仍待對照表；使用者可先手動編輯該欄位。
+
+## 舊版功能
+
+原五階段工作室保留於 [`/legacy`](http://127.0.0.1:8000/legacy)，相關前端在 `static/app.js`，不會和新版四區塊共用前端狀態。舊版包括 Excel Demo 查表、拼音對齊匯出、越語 Demo 對音、TTS 代理及舊作品集。此處的字音/對音仍是示範資料，不能當作正式標準。
+
+## API 與儲存
+
+- `GET /health`：健康檢查。
+- `GET /api/hailu-dictionary/status`：回報新字表載入筆數及資料品質摘要。
+- `POST /api/hailu/hanzi-to-pinyin`：依使用者提供的字表做最長詞條查找，回傳拼音、未收錄字、異讀及對齊提示。
+- `POST /api/tts`：使用 Gohakka Pro `/v3/pro/audio/speech`。新版只提交使用者按下朗讀的客語漢字；未提交客語拼音，因官方 schema 未列拼音輸入模式。
+- `POST /api/works`、`GET /api/works`、`GET /api/works/{id}`：新增及瀏覽創作集錦。
+- 舊版相關 API（包含 `/api/hanzi-to-pinyin`、`/api/pinyin-to-viet`）仍保留；舊版 TTS 的拼音按鈕會提示服務不支援文件未列出的拼音來源模式。
+
+新版未發布草稿暫存在瀏覽器 `localStorage`；發布後作品寫入 `data/works.db`。新增的作品欄位為 `creator_name` 與 `suno_romanization`；舊 SQLite 資料庫會在啟動時以加欄位方式相容升級，不會刪除既有作品。
+
+安裝依賴後，FastAPI 會載入專案根目錄的 `.env`。`GOHAKKA_TTS_API_KEY` 僅放在本機 `.env`（已列入 `.gitignore`）；`.env.example` 不含金鑰。Render 設定未在此階段變更。若要在線上使用朗讀，需另行將該環境變數安全設定於 Render。
+
+## 海陸客語字音表及舊版 Excel Demo 資料
+
+新版字音服務讀取 `data/hailu_hanzi_pinyin.txt`，該檔由使用者提供的字表原樣複製。格式為每列一筆漢字詞條、Tab 分隔、後接空白分隔的拼音音節；程式保留表中拼音拼法，不自行改寫調值或音節。重複詞條若讀音衝突會標示待確認；詞條漢字數與音節數不同時照表顯示並提示校對。未收錄漢字不推測讀音。
+
+執行 `python init_sample_excel.py` 會在 `data/` 建立舊版使用的範例漢字/拼音和拼音/越語 Excel 對照表。它們僅供舊版流程展示，不代表正式海陸字音或 Suno 外譯規則。舊版 Excel 格式說明見 [`data/README_data.md`](data/README_data.md)。
+
+## Render
+
+專案保留 `render.yaml` Blueprint 設定。它提供 Python Web Service 的建置、啟動及 `/health` 檢查命令；是否已連接 Render、實際環境變數與持久化磁碟，需在 Render 專案設定中另外確認。SQLite 與音檔若放在非持久化檔案系統，重啟或重新部署後可能遺失。

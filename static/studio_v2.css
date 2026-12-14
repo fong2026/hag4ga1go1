@@ -1,0 +1,21 @@
+.topbar .brand span{font:500 10px 'Noto Sans TC',sans-serif;letter-spacing:.06em}
+.topbar nav{flex-wrap:wrap}
+.studio-v2 .hero{align-items:center;margin-bottom:22px}
+.studio-v2 .hero h1{font-size:clamp(28px,4vw,42px)}
+.studio-v2 .nav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0}
+.studio-v2 .nav-grid button{border:1px solid var(--line);background:var(--card);padding:14px;border-radius:14px;color:var(--ink);text-align:left}
+.studio-v2 .nav-grid button.active{background:var(--mint);border-color:#8cb29b;color:var(--green)}
+.studio-v2 .nav-grid strong,.studio-v2 .nav-grid small{display:block}
+.studio-v2 .nav-grid small{margin-top:4px;color:var(--muted)}
+.studio-v2 .section-panel{display:none}
+.studio-v2 .section-panel.active{display:block}
+.studio-v2 .status-note{padding:13px 15px;border-radius:12px;background:#eef2e8;color:#56654c;margin:14px 0;line-height:1.65}
+.studio-v2 .status-note.pending{background:#fff3c4;color:#755e16}
+.studio-v2 .field textarea{min-height:150px}
+.studio-v2 .grid2>.panel{margin:0}
+.studio-v2 .work-card{height:100%}
+.studio-v2 .work-card .detail-pre{max-height:180px;overflow:auto}
+.studio-v2 .small-note{font-size:12px;color:var(--muted);line-height:1.6}
+.studio-v2 .button-row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.studio-v2 .btn:disabled{opacity:.52;cursor:not-allowed;filter:none}
+@media(max-width:760px){.studio-v2 .nav-grid{grid-template-columns:repeat(2,1fr)}.topbar nav{order:3;flex-basis:100%}}

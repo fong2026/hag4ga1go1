@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: hakka-lyric-studio
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python init_sample_excel.py
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GOHAKKA_TTS_API_URL
+        sync: false
+      - key: GOHAKKA_TTS_API_KEY
+        sync: false
+      - key: GOHAKKA_TTS_ACCENT
+        value: hailu

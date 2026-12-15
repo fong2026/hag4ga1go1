@@ -16,18 +16,19 @@ uvicorn main:app --reload
 
 瀏覽 `http://127.0.0.1:8000`。健康檢查：`http://127.0.0.1:8000/health`。
 
-## 四大功能
+## 功能導覽
 
 - **歌詞生成**：古詩詞或主題提示可帶入華語草稿，由創作者手動撰寫與編修；目前沒有 AI 生成或翻譯 API。
 - **客語字音轉譯**：可編輯華語草稿、海陸客語漢字與拼音；拼音查表使用 `data/hailu_hanzi_pinyin.txt`，未收錄字、異讀及對齊例外均提示人工校訂。華語轉客語漢字仍由創作者手動處理；Gohakka Pro 可朗讀客語漢字，每次最多 300 字。
-- **歌曲生成**：以 `static/tags_config.json` 的六類標籤組裝英文 Suno Style Prompt，含 `Taiwanese Hakka`／腔調／`Clear Articulation` 錨點、200 字元限制、互斥檢查、經典範本、隨機混搭，以及會依樂器和「洗腦副歌」變化的 Lyrics Template。倒字回饋僅存本機 LocalStorage。Suno 域外拼音轉換待核定對照表；目前不串接 Suno API。
+- **域外對音**：提供客語拼音輸入與域外對音結果欄位。核定對照表尚待提供，轉換暫停用，可手動編輯結果。
+- **Suno 提示詞**：以 `static/tags_config.json` 的六類標籤組裝英文 Style Prompt，含 `Taiwanese Hakka`／腔調／`Clear Articulation` 錨點、200 字元限制、互斥檢查、經典範本、隨機混搭，以及會依樂器和「洗腦副歌」變化的 Lyrics Template。倒字回饋僅存本機 LocalStorage；目前不串接 Suno API。
 - **創作集錦**：保存創作者名稱、歌曲名稱、客語歌詞、拼音及 Suno 提示詞。沿用 SQLite；作品資料與目前登入者無關，暫無帳號或權限功能。
 
-C 區 Suno 域外拼音轉換仍待對照表；使用者可先手動編輯該欄位。
+C 區「域外對音」轉換仍待核定對照表；使用者可先手動編輯結果欄位。
 
 ## 舊版功能
 
-原五階段工作室保留於 [`/legacy`](http://127.0.0.1:8000/legacy)，相關前端在 `static/app.js`，不會和新版四區塊共用前端狀態。舊版包括 Excel Demo 查表、拼音對齊匯出、越語 Demo 對音、TTS 代理及舊作品集。此處的字音/對音仍是示範資料，不能當作正式標準。
+原五階段工作室仍保留於 [`/legacy`](http://127.0.0.1:8000/legacy)，相關前端在 `static/app.js`，不會和新版功能導覽共用前端狀態。舊版包括 Excel Demo 查表、拼音對齊匯出、越語 Demo 對音、TTS 代理及舊作品集。此處的字音/對音仍是示範資料，不能當作正式標準。
 
 ## API 與儲存
 

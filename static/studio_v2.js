@@ -13,7 +13,10 @@
   let state;
   try { state = {...defaults, ...JSON.parse(localStorage.getItem(key) || '{}')}; }
   catch { state = {...defaults}; }
-  if (!['lyrics','pronunciation','song','collection'].includes(state.section)) state.section = 'lyrics';
+  if (state.section === 'song') state.section = 'suno';
+  const requestedSection = location.hash.slice(1);
+  if (requestedSection) state.section = requestedSection === 'song' ? 'suno' : requestedSection;
+  if (!['lyrics','pronunciation','romanization','suno','collection'].includes(state.section)) state.section = 'lyrics';
   const save = () => localStorage.setItem(key, JSON.stringify(state));
   let speechUrl = null;
   const root = $('#app');
@@ -30,8 +33,9 @@
     <div class="nav-grid" role="tablist" aria-label="創作功能">
       <button type="button" data-tab="lyrics"><strong>A　歌詞生成</strong><small>華語草稿與手動編修</small></button>
       <button type="button" data-tab="pronunciation"><strong>B　客語字音轉譯</strong><small>漢字、拼音逐欄修訂</small></button>
-      <button type="button" data-tab="song"><strong>C　歌曲生成</strong><small>曲風選擇與 Suno 提示詞</small></button>
-      <button type="button" data-tab="collection"><strong>D　創作集錦</strong><small>保存與瀏覽創作資料</small></button>
+      <button type="button" data-tab="romanization"><strong>C　域外對音</strong><small>客語拼音手動整理</small></button>
+      <button type="button" data-tab="suno"><strong>D　Suno 提示詞</strong><small>曲風標籤與歌詞範本</small></button>
+      <button type="button" data-tab="collection"><strong>E　創作集錦</strong><small>保存與瀏覽創作資料</small></button>
     </div>
     <section class="panel section-panel" id="section-lyrics" role="tabpanel">
       <div class="panel-head"><div><h2>A　歌詞生成</h2><p class="muted">目前不串接 AI；請自行撰寫或編修華語新詩與歌詞。</p></div><span class="tag">手動創作</span></div>
@@ -48,22 +52,25 @@
       <div class="status-note">華語轉海陸客語漢字仍由創作者手動轉寫與修訂。拼音標注使用你提供的《海陸客語漢字拼音表.txt》；未收錄字、異讀與字音數量不一致的詞條會標示供人工校訂。</div>
       ${field('參考華語詩詞／歌詞','sourceMandarin',state.mandarin,'可從歌詞生成區帶入，也可自行貼上',5)}
       <div class="grid2">${field('海陸客語漢字（可編輯）','hakka',state.hakka,'手動輸入或編修經確認的海陸客語歌詞',7)}${field('海陸客語拼音（可編輯）','pinyin',state.pinyin,'由提供的字表標注後可手動修訂',7)}</div>
-      <div class="button-row"><button class="btn" id="autoAnnotate" type="button">依提供的海陸字表標注拼音</button><button class="btn secondary" id="copyToSuno" type="button">將拼音帶到歌曲生成</button></div>
+      <div class="button-row"><button class="btn" id="autoAnnotate" type="button">依提供的海陸字表標注拼音</button><button class="btn secondary" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div>
       <div id="pronunciationStatus" aria-live="polite"></div>
       <div class="status-note">使用 Gohakka Pro 海陸腔語音服務；單次最多 300 字。按下朗讀才會將客語漢字送至服務，拼音不送出。</div>
       <div class="button-row"><button class="btn ghost" id="readHakka" type="button">🔊 朗讀客語漢字</button><audio id="hakkaAudio" controls hidden></audio></div>
       <div id="speechStatus" class="small-note" aria-live="polite"></div>
     </section>
-    <section class="panel section-panel" id="section-song" role="tabpanel">
-      <div class="panel-head"><div><h2>C　歌曲生成</h2><p class="muted">整理供 Suno 使用的歌詞拼音與風格提示；不呼叫 Suno API。</p></div><span class="tag">本地提示詞</span></div>
+    <section class="panel section-panel" id="section-romanization" role="tabpanel">
+      <div class="panel-head"><div><h2>C　域外對音</h2><p class="muted">整理送入 Suno 的客語拼音對音稿。</p></div><span class="tag">海陸腔</span></div>
       <div class="status-note pending">Suno 域外拼音對照表尚待提供。現有越語 Demo 對照不會套用於此欄位。</div>
-      ${field('客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}
-      ${field('Suno 域外拼音（可編輯）','sunoRomanization',state.sunoRomanization,'待正式外譯表核定後使用',6)}
+      ${field('海陸客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}
+      ${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'待正式外譯表核定後手動整理',6)}
       <div class="button-row"><button class="btn" type="button" disabled title="正式外譯表待提供">依核定外譯表轉換（待資料）</button></div>
+    </section>
+    <section class="panel section-panel" id="section-suno" role="tabpanel">
+      <div class="panel-head"><div><h2>D　Suno 提示詞</h2><p class="muted">組合曲風提示詞與歌詞結構範本；不呼叫 Suno API。</p></div><span class="tag">本地提示詞</span></div>
       <div id="promptBuilder"><div class="empty">載入客語曲風標籤…</div></div>
     </section>
     <section class="panel section-panel" id="section-collection" role="tabpanel">
-      <div class="panel-head"><div><h2>D　創作集錦</h2><p class="muted">保存創作者、歌曲名稱、客語歌詞、拼音與 Suno 提示詞。</p></div><span class="tag">輕量保存</span></div>
+      <div class="panel-head"><div><h2>E　創作集錦</h2><p class="muted">保存創作者、歌曲名稱、客語歌詞、拼音與 Suno 提示詞。</p></div><span class="tag">輕量保存</span></div>
       <div class="grid2"><div class="field"><label for="creator">創作者名稱</label><input id="creator" maxlength="120" value="${esc(state.creator)}" placeholder="填寫創作者名稱"></div><div class="field"><label for="title">歌曲名稱</label><input id="title" maxlength="120" value="${esc(state.title)}" placeholder="填寫歌曲名稱"></div></div>
       <div class="button-row"><button class="btn" id="saveWork" type="button">保存到創作集錦</button><button class="btn secondary" id="refreshWorks" type="button">重新載入作品</button></div>
       <div id="worksMessage" class="small-note" role="status"></div>
@@ -124,8 +131,9 @@
       status.innerHTML = '<div class="status-note pending">字音查找失敗，請確認伺服器已啟動。</div>';
     }
   });
-  const sectionIds = ['lyrics','pronunciation','song','collection'];
+  const sectionIds = ['lyrics','pronunciation','romanization','suno','collection'];
   function showSection(name, changeHash = true) {
+    if (name === 'song') name = 'suno';
     if (!sectionIds.includes(name)) name = 'lyrics';
     state.section = name; save();
     $$('.section-panel').forEach(el => el.classList.toggle('active', el.id === `section-${name}`));
@@ -143,7 +151,7 @@
     state.mandarin = source; $('#mandarin').value = source; save(); toast('已帶入華語草稿，請自行編修');
   }));
   $('#copyToHakka').addEventListener('click', () => { state.mandarin = $('#mandarin').value; $('#sourceMandarin').value = state.mandarin; save(); showSection('pronunciation'); });
-  $('#copyToSuno').addEventListener('click', () => { state.pinyin = $('#pinyin').value; $('#sunoSource').value = state.pinyin; save(); showSection('song'); });
+  $('#copyToRomanization').addEventListener('click', () => { state.pinyin = $('#pinyin').value; $('#sunoSource').value = state.pinyin; save(); showSection('romanization'); });
   async function api(url, options = {}) {
     const response = await fetch(url, options);
     if (!response.ok) throw new Error((await response.text()).slice(0, 240));

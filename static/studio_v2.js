@@ -9,7 +9,7 @@
     hakka: '', pinyin: '',
     styleZh: '', sunoPrompt: '', sunoRomanization: '', styleTagIds: [], dialectId: 'hailu',
     creator: '', title: '', dualSubtitle: '', sunoLyrics: '',
-    workflowDialect: '海陸', workflowAddSunoTags: false, workflowTargetScheme: 'vietnamese',
+    workflowDialect: '海陸', workflowAddSunoTags: false, workflowTargetScheme: 'table',
   };
   let state;
   try { state = {...defaults, ...JSON.parse(localStorage.getItem(key) || '{}')}; }
@@ -48,7 +48,7 @@
         <article class="workflow-card" id="workflow-stage-1"><h3>階段 1｜古詩詞</h3><label for="wfPoem">古詩詞原文</label><textarea id="wfPoem" rows="5" placeholder="月落烏啼霜滿天，江楓漁火對愁眠。">${esc(state.poem)}</textarea><div class="workflow-tools"><span id="wfPoemCount" class="small-note">字數：0</span><button class="btn secondary small" id="wfClearPoem" type="button">清空</button><button class="btn secondary small" id="wfSamplePoem" type="button">載入範例詩詞</button></div><div id="wfStage1Message" class="workflow-message" aria-live="polite"></div><button class="btn workflow-submit" id="wfStep1" type="button">步驟 1：轉譯成華語新詩 →</button></article>
         <article class="workflow-card" id="workflow-stage-2"><h3>階段 2｜華語新詩</h3><div id="wfStep2Stale" class="workflow-stale" hidden>上一步內容已更新，如需同步請重新點擊轉換按鈕</div><label for="wfModernPoem">華語新詩（可直接貼上或編輯）</label><textarea id="wfModernPoem" rows="7" placeholder="貼上或在此編輯華語新詩">${esc(state.mandarin)}</textarea><div class="workflow-tools"><label>客語腔調 <select id="wfDialect"><option value="海陸">海陸腔</option><option value="四縣">四縣腔</option></select></label><label class="workflow-check"><input id="wfAddTags" type="checkbox"> 轉寫時自動加上 Suno 段落標籤（[Verse 1] / [Chorus]）</label></div><div id="wfStage2Message" class="workflow-message" aria-live="polite"></div><button class="btn workflow-submit" id="wfStep2" type="button">步驟 2：轉成客語漢字歌詞 →</button></article>
         <article class="workflow-card" id="workflow-stage-3"><h3>階段 3｜客語漢字歌詞</h3><div id="wfStep3Stale" class="workflow-stale" hidden>上一步內容已更新，如需同步請重新點擊轉換按鈕</div><label for="wfHakka">客語漢字歌詞（可直接貼上或編輯）</label><textarea id="wfHakka" rows="7" placeholder="可直接貼上客語漢字，或由階段 2 轉寫">${esc(state.hakka)}</textarea><div class="workflow-tools"><button class="btn secondary small" id="wfReadHakka" type="button">🔊 朗讀客語漢字</button><a class="btn secondary small" href="#pronunciation" data-section-link="pronunciation">開啟既有字音區</a></div><div id="wfStage3Message" class="workflow-message" aria-live="polite"></div><button class="btn workflow-submit" id="wfStep3" type="button">步驟 3：轉成客語拼音 →</button></article>
-        <article class="workflow-card" id="workflow-stage-4"><h3>階段 4｜客語拼音</h3><div id="wfStep4Stale" class="workflow-stale" hidden>上一步內容已更新，如需同步請重新點擊轉換按鈕</div><label for="wfPinyin">客語拼音（可直接貼上或編輯）</label><textarea id="wfPinyin" rows="7" placeholder="可直接貼上客語拼音，或由階段 3 依既有標音表轉換">${esc(state.pinyin)}</textarea><div class="workflow-tools"><label>域外對音目標 <select id="wfTargetScheme"><option value="vietnamese">越南語國語字（Chữ Quốc ngữ）</option><option value="latin_approx" disabled>通用拉丁近似音（預留）</option></select></label><span class="small-note">沿用既有海陸客語標音表；四縣腔目前無對照表。</span></div><div id="wfStage4Message" class="workflow-message" aria-live="polite"></div><button class="btn workflow-submit" id="wfStep4" type="button">步驟 4：轉成域外對音（Suno 用） →</button></article>
+        <article class="workflow-card" id="workflow-stage-4"><h3>階段 4｜客語拼音</h3><div id="wfStep4Stale" class="workflow-stale" hidden>上一步內容已更新，如需同步請重新點擊轉換按鈕</div><label for="wfPinyin">客語拼音（可直接貼上或編輯）</label><textarea id="wfPinyin" rows="7" placeholder="可直接貼上客語拼音，或由階段 3 依既有標音表轉換">${esc(state.pinyin)}</textarea><div class="workflow-tools"><label>域外對音目標 <select id="wfTargetScheme"><option value="table">依「域外對音表」轉寫</option><option value="latin_approx" disabled>通用拉丁近似音（預留）</option></select></label><span class="small-note">使用你提供的域外對音表，目前表內來源為海陸腔音節。</span></div><div id="wfStage4Message" class="workflow-message" aria-live="polite"></div><button class="btn workflow-submit" id="wfStep4" type="button">步驟 4：轉成域外對音（Suno 用） →</button></article>
         <article class="workflow-card" id="workflow-stage-5"><h3>階段 5｜域外對音（Suno 演唱用）</h3><div id="wfStep5Stale" class="workflow-stale" hidden>上一步內容已更新，如需同步請重新點擊轉換按鈕</div><label for="wfPhonetic">域外對音歌詞（可直接貼上或編輯）</label><textarea id="wfPhonetic" rows="8" placeholder="可直接貼上域外對音歌詞，或由階段 4 轉換">${esc(state.sunoRomanization)}</textarea><div id="wfStage5Message" class="workflow-message" aria-live="polite"></div><div class="workflow-tools"><button class="btn secondary" id="wfCopySunoLyrics" type="button">一鍵複製 Suno 歌詞</button><button class="btn secondary" id="wfFillSunoLyrics" type="button">帶入下方 Suno 歌詞欄</button><button class="btn secondary" id="wfExportAll" type="button">匯出五階段完整對照檔 (.txt)</button></div></article>
       </div>
     </section>
@@ -134,7 +134,7 @@
   dialectSelect.addEventListener('change', () => { state.workflowDialect = dialectSelect.value; save(); updateStale('hakka','#wfStep3Stale'); });
   const addTagsCheckbox = $('#wfAddTags'); addTagsCheckbox.checked = Boolean(state.workflowAddSunoTags);
   addTagsCheckbox.addEventListener('change', () => { state.workflowAddSunoTags = addTagsCheckbox.checked; save(); updateStale('hakka','#wfStep3Stale'); });
-  const targetSelect = $('#wfTargetScheme'); targetSelect.value = state.workflowTargetScheme === 'latin_approx' ? 'vietnamese' : (state.workflowTargetScheme || 'vietnamese');
+  const targetSelect = $('#wfTargetScheme'); targetSelect.value = 'table'; state.workflowTargetScheme = 'table';
   targetSelect.addEventListener('change', () => { state.workflowTargetScheme = targetSelect.value; save(); updateStale('sunoRomanization','#wfStep5Stale'); });
   function showWorkflowMessage(stage, message, isError = false) {
     const box = $('#wfStage'+stage+'Message');
@@ -193,7 +193,7 @@
     const pinyin=$('#wfPinyin').value; if(!pinyin.trim()) return showWorkflowMessage(4,'請先輸入客語拼音。',true);
     const dialect=dialectSelect.value, targetScheme=targetSelect.value;
     const button=$('#wfStep4'); loadingButton(button,true,step4Label); showWorkflowMessage(4,'正在轉換域外對音…');
-    try { const result=await workflowRequest('/api/pinyin-to-phonetic',{pinyin,dialect,targetScheme}); if($('#wfPinyin').value!==pinyin) return showWorkflowMessage(4,'送出後客語拼音已有修改，已保留目前內容；請重新點擊轉換。',true); setWorkflowValue('sunoRomanization',result.phoneticLyrics); $('#wfStep5Stale').hidden=true; showWorkflowMessage(4,'域外對音已送至階段 5，仍可手動微調。'); }
+    try { const result=await workflowRequest('/api/pinyin-to-phonetic',{pinyin,dialect,targetScheme}); if($('#wfPinyin').value!==pinyin) return showWorkflowMessage(4,'送出後客語拼音已有修改，已保留目前內容；請重新點擊轉換。',true); setWorkflowValue('sunoRomanization',result.phoneticLyrics); $('#wfStep5Stale').hidden=true; showWorkflowMessage(4,result.oov?.length?`已依 ${result.table?.source || '域外對音表'} 轉換；未收錄音節保留原文：${result.oov.join('、')}`:'已依域外對音表轉換並送至階段 5，仍可手動微調。'); }
     catch(error){ showWorkflowMessage(4,error.message,true); } finally { loadingButton(button,false,step4Label); }
   });
   $('#wfReadHakka').addEventListener('click', () => $('#readHakka').click());

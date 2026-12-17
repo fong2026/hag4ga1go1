@@ -4,12 +4,29 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f6f2e9"><title>客韻新唱｜海陸客語歌曲創作平台</title>
   <link rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/studio_v2.css">
+  <link rel="stylesheet" href="/static/poem_rewrite.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/">客韻新唱 <span>海陸客語歌曲創作平台</span></a><nav><a href="/#workflow" data-section-link="workflow">五階段工作流</a><a href="/#lyrics" data-section-link="lyrics">歌詞生成</a><a href="/#pronunciation" data-section-link="pronunciation">客語字音</a><a href="/#romanization" data-section-link="romanization">域外對音</a><a href="/#suno" data-section-link="suno">Suno提示詞</a><a href="/#collection" data-section-link="collection">創作集錦</a></nav><span class="accent">海陸腔</span></header>
-<main id="app" class="shell"></main>
-<div id="toast" role="status" class="toast"></div>
-<script src="/static/suno_prompt.js" defer></script>
-<script src="/static/studio_v2.js" defer></script>
+<header class="topbar"><a class="brand" href="/">客韻新唱 <span>海陸客語歌曲創作平台</span></a><nav aria-label="主要頁籤"><a class="active" href="/">古詩詞新譯</a></nav></header>
+<main class="shell poem-page">
+  <div class="hero"><div><div class="eyebrow">POEM REWRITE</div><h1>古詩詞新譯</h1><p>將古詩詞轉為可編修的華語新詩。</p></div></div>
+  <div class="poem-grid">
+    <section class="panel poem-card" aria-labelledby="poemTitle">
+      <h2 id="poemTitle">古詩詞</h2>
+      <label for="poemInput">古詩詞原文</label>
+      <textarea id="poemInput" rows="8" placeholder="月落烏啼霜滿天，江楓漁火對愁眠。"></textarea>
+      <div class="poem-tools"><span id="poemCount" class="muted">字數：0</span><button class="btn secondary small" id="clearPoem" type="button">清空</button><button class="btn secondary small" id="samplePoem" type="button">載入範例詩詞</button></div>
+      <div id="poemMessage" class="poem-message" role="status" aria-live="polite"></div>
+      <button class="btn translate-button" id="translatePoem" type="button">步驟 1：轉譯成華語新詩 →</button>
+    </section>
+    <section class="panel poem-card" aria-labelledby="modernTitle">
+      <h2 id="modernTitle">華語新詩</h2>
+      <div id="modernStale" class="poem-stale" hidden>古詩詞內容已更新，如需同步請重新點擊轉譯按鈕。</div>
+      <label for="modernPoem">華語新詩（可直接編輯）</label>
+      <textarea id="modernPoem" rows="10" placeholder="轉譯結果會顯示在這裡，也可以直接貼上或手動編修。"></textarea>
+      <div id="modernMessage" class="poem-message" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<script src="/static/poem_rewrite.js" defer></script>
 </body></html>

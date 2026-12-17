@@ -16,21 +16,19 @@ uvicorn main:app --reload
 
 瀏覽 `http://127.0.0.1:8000`。健康檢查：`http://127.0.0.1:8000/health`。
 
-## 功能導覽
+## 首頁：古詩詞新譯
 
-- **歌詞生成**：古詩詞或主題提示可帶入華語草稿，由創作者手動撰寫與編修；目前沒有 AI 生成或翻譯 API。
-- **客語字音轉譯**：可編輯華語草稿、海陸客語漢字與拼音；拼音查表使用 `data/HL客語標音檔.txt`，依較長詞條優先、相同詞條依檔案首列優先。「幾下」以二字合一音計算；含「番茄／蕃茄」的外來語詞條不列為字音數量不一致。未收錄字保留原漢字；雙字幕每組最多 12 個漢字，其他音節數不一致的詞條以整詞配對。華語轉客語漢字仍由創作者手動處理；Gohakka Pro 可朗讀客語漢字，每次最多 300 字。
-- **域外對音**：保留手動編輯欄位；自動對音使用五階段工作流的 Gemini 轉換。兩個文字欄位均提供複製與貼上，貼上會覆蓋欄位既有內容。
-- **Suno 提示詞**：以 `static/tags_config.json` 的六類標籤組裝英文 Style Prompt，含 `Taiwanese Hakka`／腔調／`Clear Articulation` 錨點、200 字元限制、互斥檢查、經典範本、隨機混搭，以及會依樂器和「洗腦副歌」變化的 Lyrics Template。倒字回饋僅存本機 LocalStorage；目前不串接 Suno API。
-- **創作集錦**：保存創作者名稱、歌曲名稱、客語歌詞、拼音及 Suno 提示詞。沿用 SQLite；作品資料與目前登入者無關，暫無帳號或權限功能。
+首頁目前是一頁式「古詩詞新譯」工具，只提供古詩詞與華語新詩兩個可編輯文字區、字數統計、清空、範例載入及轉譯操作。轉譯使用 `POST /api/translate-poem`；編輯古詩詞不會自動覆蓋華語新詩，需手動按轉譯按鈕同步。
 
-## 五階段古詩詞創作工作流
+客語字音、域外對音、Suno 提示詞及創作集錦的既有後端、資料檔與程式仍保留於專案，但目前不顯示在首頁。
 
-新增工作流依序提供古詩詞轉華語新詩、華語新詩轉客語漢字、沿用既有海陸標音表轉客語拼音、Gemini 越南語國語字域外對音，以及可編輯的 Suno 歌詞欄。五個階段各自可手動編輯；轉換失敗不會清空輸入或既有結果。階段 3 的標音表仍只支援海陸腔；四縣腔可進行階段 2 歌詞轉寫，但階段 3 需手動輸入或選用海陸腔。
+## Gemini API 設定
 
 AI 轉換使用伺服器端 Gemini REST API，金鑰由 `GEMINI_API_KEY` 環境變數讀取。Render Blueprint 已宣告此環境變數為私密設定，請在 Render Environment 中填入金鑰；本機可在 `.env` 設定，`.env.example` 不含金鑰。`httpx` 已是現有依賴，不需新增套件。
 
-C 區保留手動整理域外對音；自動轉換請使用五階段工作流。
+首頁上方只有「古詩詞新譯」一個頁籤；其他後端 API 仍依下方清單保留。
+
+域外對音表使用兩欄 TSV：「HL音節」與「域外轉譯」，來源檔已複製到 `data/域外對音表.txt`；表格拼法會原樣輸出，不改寫調值或轉譯規則。
 
 ## 舊版功能
 
@@ -42,7 +40,7 @@ C 區保留手動整理域外對音；自動轉換請使用五階段工作流。
 - `GET /api/hailu-dictionary/status`：回報新字表載入筆數及資料品質摘要。
 - `POST /api/hailu/hanzi-to-pinyin`：依 `HL客語標音檔.txt` 做最長詞條查找，回傳拼音、雙字幕配對單位、未收錄字及對齊提示。
 - `POST /api/translate-poem`、`POST /api/translate-to-hakka`：Gemini 古詩詞／華語新詩轉寫 API。
-- `POST /api/pinyin-to-phonetic`：Gemini 客語拼音域外對音 API；檢查原有 Suno 方括號標籤與空白行，未保留時回傳錯誤且不覆蓋前端結果。
+- `POST /api/pinyin-to-phonetic`：依 `data/域外對音表.txt` 將海陸客語拼音查表轉成域外對音；未收錄音節保留並回傳提示。
 - `POST /api/tts`：使用 Gohakka Pro `/v3/pro/audio/speech`。客語朗讀提交客語漢字；華語欄位使用 `zh-TW` 模式；客語拼音不直接送出，因官方 schema 未列拼音輸入模式。
 - `POST /api/works`、`GET /api/works`、`GET /api/works/{id}`：新增及瀏覽創作集錦。
 - Suno 提示詞標籤及英文映射集中於 `static/tags_config.json`，組裝與防呆邏輯位於 `static/suno_prompt.js`。

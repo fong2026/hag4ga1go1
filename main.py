@@ -22,6 +22,7 @@ from works_db import WorksDB
 from tts_service import synthesize
 from pronunciation_service import HailuPronunciation
 from gemini_service import generate_text
+from external_phonetic_table import ExternalPhoneticTable
 
 ROOT = Path(__file__).parent
 load_dotenv(ROOT / ".env")
@@ -34,6 +35,7 @@ logger = logging.getLogger("hakka-studio")
 lookup = ExcelLookup(DATA)
 db = WorksDB(DATA / "works.db")
 hailu_pronunciation = HailuPronunciation(DATA / "HL客語標音檔.txt")
+external_phonetic_table = ExternalPhoneticTable(DATA / "域外對音表.txt")
 app = FastAPI(title="客韻新唱 Hakka Songwriting Studio", version="1.0.0")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
@@ -77,7 +79,7 @@ class HakkaTranslationRequest(BaseModel):
 class PhoneticTranslationRequest(BaseModel):
     pinyin: str = Field(min_length=1, max_length=10000)
     dialect: Literal["海陸", "四縣"] = "海陸"
-    targetScheme: Literal["vietnamese"] = "vietnamese"
+    targetScheme: Literal["table"] = "table"
 
 
 def suno_tags(text: str) -> list[str]:
@@ -88,6 +90,7 @@ def suno_tags(text: str) -> list[str]:
 def startup() -> None:
     lookup.load()
     hailu_pronunciation.load()
+    external_phonetic_table.load()
     db.initialize()
 
 
@@ -118,6 +121,7 @@ def health() -> dict:
         "accent": "海陸腔",
         "excel": lookup.status,
         "hailu_dictionary": hailu_pronunciation.status,
+        "external_phonetic_table": external_phonetic_table.status,
     }
 
 
@@ -196,30 +200,19 @@ async def translate_to_hakka(req: HakkaTranslationRequest) -> dict:
 
 
 @app.post("/api/pinyin-to-phonetic")
-async def pinyin_to_phonetic(req: PhoneticTranslationRequest) -> dict:
+def pinyin_to_phonetic(req: PhoneticTranslationRequest) -> dict:
     if not req.pinyin.strip():
         raise HTTPException(status_code=422, detail="請先輸入客語拼音內容。")
-    system_instruction = (
-        "你是一位精通客家話（海陸腔／四縣腔）語音學與越南語國語字（Chữ Quốc ngữ）拼寫的專家。"
-        "請將使用者輸入的客語拼音，逐行轉換為最適合讓 Suno AI 演唱出該客語發音的域外對音（預設為越南語國語字風格）。"
-        "要求：1. 嚴格保留所有英文方括號段落標籤（例如 [Verse 1]、[Pre-Chorus]、[Chorus]、[Instrumental Break]、[Outro]），不可翻譯、改寫或刪除標籤。"
-        "2. 特別注意保留客語的入聲塞音韻尾（-p, -t, -k）與聲母、韻母、聲調的聽覺近似對應。"
-        "3. 保持原本的換行與空白結構。4. 僅輸出轉換後的對音歌詞，不要附加任何解釋、對照表或前言後語。"
-    )
-    phonetic = await generate_text(
-        system_instruction,
-        f"腔調：{req.dialect}腔\n目標拼寫：越南語國語字（Chữ Quốc ngữ）\n\n待轉換拼音：\n{req.pinyin}",
-        temperature=0.2,
-    )
-    original_tags = suno_tags(req.pinyin)
-    converted_tags = suno_tags(phonetic)
-    if original_tags != converted_tags:
-        raise HTTPException(status_code=502, detail="轉換結果未能保留原有 Suno 段落標籤，請重試；原有文字未變更。")
-    original_blank_lines = [index for index, line in enumerate(req.pinyin.splitlines()) if not line.strip()]
-    converted_blank_lines = [index for index, line in enumerate(phonetic.splitlines()) if not line.strip()]
-    if req.pinyin.count("\n") != phonetic.count("\n") or original_blank_lines != converted_blank_lines:
-        raise HTTPException(status_code=502, detail="轉換結果未能保留原有換行與空白段落，請重試；原有文字未變更。")
-    return {"phoneticLyrics": phonetic}
+    if req.dialect != "海陸":
+        raise HTTPException(status_code=422, detail="目前提供的域外對音表只對應海陸腔拼音；原有文字未變更。")
+    if not external_phonetic_table.mapping:
+        raise HTTPException(status_code=503, detail="域外對音表尚未載入；原有文字未變更。")
+    converted = external_phonetic_table.convert(req.pinyin)
+    return {
+        "phoneticLyrics": converted["text"],
+        "oov": converted["oov"],
+        "table": external_phonetic_table.status,
+    }
 
 
 @app.post("/api/translate-style-zh")

@@ -56,7 +56,7 @@
       <div class="button-row"><button class="btn" id="autoAnnotate" type="button">依標音檔標注拼音</button><button class="btn secondary" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div>
       <div id="pronunciationStatus" aria-live="polite"></div>
       <div class="status-note">使用 Gohakka Pro 海陸腔語音服務；單次最多 300 字。按下朗讀才會將客語漢字送至服務，拼音不送出。</div>
-      <div class="button-row"><button class="btn ghost" id="readHakka" type="button">🔊 朗讀客語漢字</button><label for="ttsPlaybackRate">語速</label><select id="ttsPlaybackRate" aria-label="GoHakka 播放語速"><option value="0.6">0.6×</option><option value="0.75">0.75×</option><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option></select><audio id="hakkaAudio" controls hidden></audio></div>
+      <div class="button-row"><button class="btn ghost" id="readHakka" type="button">🔊 朗讀客語漢字</button><audio id="hakkaAudio" controls hidden></audio></div>
       <div id="speechStatus" class="small-note" aria-live="polite"></div>
       ${field('雙字幕（每句最多 12 字一組）','dualSubtitle',state.dualSubtitle || '','依客語漢字與拼音產生；每組漢字下方顯示對應拼音',8)}
     </section>
@@ -88,9 +88,7 @@
   $('#sourceMandarin').addEventListener('input', syncSource);
   $('#sunoSource').value = state.pinyin;
   $('#sunoSource').addEventListener('input', e => { state.pinyin = e.target.value; save(); });
-  const ttsPlayer = $('#hakkaAudio');
-  const ttsPlaybackRate = $('#ttsPlaybackRate');
-  ttsPlaybackRate.addEventListener('change', () => { ttsPlayer.playbackRate = Number(ttsPlaybackRate.value); });
+  const ttsPlaybackRate = 0.72;
   const workflowBindings = [
     ['wfPoem','poem',['#poem'],'mandarin','#wfStep2Stale'],
     ['wfModernPoem','mandarin',['#mandarin','#sourceMandarin'],null,null],
@@ -210,7 +208,7 @@
     const status=$('#speechStatus'), player=$('#hakkaAudio'); status.textContent='正在請求朗讀…';
     try { const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,accent:'hailu',input_type})});
       if((response.headers.get('content-type')||'').includes('application/json')) { const message=await response.json(); status.textContent=message.message||'朗讀服務暫不可用。'; return; }
-      if(!response.ok) throw new Error(); if(speechUrl) URL.revokeObjectURL(speechUrl); speechUrl=URL.createObjectURL(await response.blob()); player.src=speechUrl; player.playbackRate=Number(ttsPlaybackRate.value); player.hidden=false; status.textContent='朗讀音訊已產生。'; await player.play();
+      if(!response.ok) throw new Error(); if(speechUrl) URL.revokeObjectURL(speechUrl); speechUrl=URL.createObjectURL(await response.blob()); player.src=speechUrl; player.playbackRate=ttsPlaybackRate; player.hidden=false; status.textContent='朗讀音訊已產生。'; await player.play();
     } catch { status.textContent='朗讀服務連線失敗，請稍後重試。'; }
   }));
   $('#readHakka').addEventListener('click', async () => {
@@ -232,7 +230,7 @@
       if (!response.ok) throw new Error('request failed');
       if (speechUrl) URL.revokeObjectURL(speechUrl);
       speechUrl = URL.createObjectURL(await response.blob());
-      player.src = speechUrl; player.playbackRate = Number(ttsPlaybackRate.value); player.hidden = false; status.textContent = '朗讀音訊已產生。';
+      player.src = speechUrl; player.playbackRate = ttsPlaybackRate; player.hidden = false; status.textContent = '朗讀音訊已產生。';
       await player.play();
     } catch {
       status.textContent = '朗讀服務連線失敗，請稍後重試。';

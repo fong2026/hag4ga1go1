@@ -3,7 +3,7 @@
 .topbar nav{flex-wrap:wrap}
 .studio-v2 .hero{align-items:center;margin-bottom:22px}
 .studio-v2 .hero h1{font-size:clamp(28px,4vw,42px)}
-.studio-v2 .nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:24px 0}
+.studio-v2 .nav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
 .studio-v2 .nav-grid button{border:1px solid var(--line);background:var(--card);padding:14px;border-radius:14px;color:var(--ink);text-align:left}
 .studio-v2 .nav-grid button.active{background:var(--mint);border-color:#8cb29b;color:var(--green)}
 .studio-v2 .nav-grid strong,.studio-v2 .nav-grid small{display:block}
@@ -15,6 +15,23 @@
 .studio-v2 .field textarea{min-height:150px}
 .studio-v2 .field-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 .studio-v2 .field-tools .btn{padding:7px 12px;font-size:13px}
+.studio-v2 .workflow-progress{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 22px;padding:13px 16px;border-radius:12px;background:#eef2e8;color:var(--muted);font-size:14px}
+.studio-v2 .workflow-progress a{color:var(--green);font-weight:700;text-decoration:none;white-space:nowrap}
+.studio-v2 .workflow-progress a:hover{text-decoration:underline}
+.studio-v2 .workflow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.studio-v2 .workflow-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.studio-v2 .workflow-card:last-child{grid-column:1/-1}
+.studio-v2 .workflow-card h3{margin:0 0 12px}
+.studio-v2 .workflow-card>label{display:block;margin:0 0 7px;font-size:13px;font-weight:700}
+.studio-v2 .workflow-card textarea{display:block;width:100%;min-height:115px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;line-height:1.7;resize:vertical}
+.studio-v2 .workflow-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.studio-v2 .workflow-tools label{display:flex;align-items:center;gap:7px;font-size:13px}
+.studio-v2 .workflow-check{max-width:100%}
+.studio-v2 .workflow-submit{width:100%;margin-top:12px}
+.studio-v2 .workflow-message{min-height:0;margin-top:8px;color:var(--muted);font-size:13px;line-height:1.5}
+.studio-v2 .workflow-message:empty{display:none}
+.studio-v2 .workflow-message.is-error{padding:9px 11px;border-radius:9px;background:#fde6df;color:#8a3c30}
+.studio-v2 .workflow-stale{margin:0 0 10px;padding:9px 11px;border-radius:9px;background:#f1f2ec;color:#71796d;font-size:13px;line-height:1.5}
 .studio-v2 .grid2>.panel{margin:0}
 .studio-v2 .work-card{height:100%}
 .studio-v2 .work-card .detail-pre{max-height:180px;overflow:auto}
@@ -36,4 +53,4 @@
 .studio-v2 .prompt-actions{align-items:center}
 .studio-v2 .prompt-actions .btn:disabled{display:inline-block}
 @media(max-width:1024px){.topbar{height:auto;min-height:70px;flex-wrap:wrap;padding:12px max(3vw,18px);gap:7px}.topbar nav{order:3;flex-basis:100%}.topbar .accent{margin-left:auto}}
-@media(max-width:760px){.studio-v2 .nav-grid{grid-template-columns:repeat(2,1fr)}.topbar nav{order:3;flex-basis:100%}}
+@media(max-width:760px){.studio-v2 .nav-grid{grid-template-columns:repeat(2,1fr)}.studio-v2 .workflow-grid{grid-template-columns:1fr}.studio-v2 .workflow-card:last-child{grid-column:auto}.studio-v2 .workflow-progress{align-items:stretch;flex-direction:column;gap:4px}.studio-v2 .workflow-progress span{display:none}.studio-v2 .workflow-progress a:after{content:'　↓';font-weight:400;color:var(--muted)}.studio-v2 .workflow-progress a:last-of-type:after{content:''}.topbar nav{order:3;flex-basis:100%}}

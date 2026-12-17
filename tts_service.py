@@ -25,14 +25,14 @@ def _media_type(audio: bytes) -> str:
 
 
 async def synthesize(text: str, input_type: str):
-    if input_type != "hanzi":
+    if input_type == "pinyin":
         return {
             "demo": True,
             "status": "unsupported_input",
             "message": "Gohakka 文件未列出客語拼音輸入模式；拼音未送至服務。",
         }
     if not text.strip():
-        return {"demo": True, "status": "empty", "message": "請輸入客語漢字。"}
+        return {"demo": True, "status": "empty", "message": "請輸入要朗讀的文字。"}
     if len(text) > MAX_TEXT_LENGTH:
         return {
             "demo": True,
@@ -46,7 +46,7 @@ async def synthesize(text: str, input_type: str):
 
     url = os.getenv("GOHAKKA_TTS_API_URL", DEFAULT_URL).strip() or DEFAULT_URL
     dialect = os.getenv("GOHAKKA_TTS_ACCENT", "hailu").strip() or "hailu"
-    source = os.getenv("GOHAKKA_TTS_SOURCE_CODE", "hak").strip() or "hak"
+    source = "zh-TW" if input_type == "zh-TW" else (os.getenv("GOHAKKA_TTS_SOURCE_CODE", "hak").strip() or "hak")
     form = {"text": text, "dialectCode": dialect, "sourceCode": source}
     files = {name: (None, value) for name, value in form.items()}
     headers = {"Authorization": f"Bearer {key}", "Accept": "application/json"}

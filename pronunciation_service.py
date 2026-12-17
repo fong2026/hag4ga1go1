@@ -13,6 +13,17 @@ def _is_han_character(char: str) -> bool:
     return name.startswith("CJK UNIFIED IDEOGRAPH") or name.startswith("CJK COMPATIBILITY IDEOGRAPH")
 
 
+def _expected_syllable_count(hanzi: str) -> int | None:
+    """Return table alignment count, honoring documented lexical exceptions."""
+    # 番茄 is a loanword and its written characters do not map one-to-one.
+    if "番茄" in hanzi or "蕃茄" in hanzi:
+        return None
+    count = len(hanzi)
+    # 幾下 is an established two-character, one-syllable unit in this table.
+    count -= hanzi.count("幾下")
+    return count
+
+
 class HailuPronunciation:
     def __init__(self, table_path: Path):
         self.table_path = table_path
@@ -46,7 +57,8 @@ class HailuPronunciation:
                 malformed_rows += 1
                 logger.warning("Ignoring empty Hailu table row %d", line_number)
                 continue
-            if sum(_is_han_character(ch) for ch in hanzi) != len(syllables):
+            expected_count = _expected_syllable_count(hanzi)
+            if expected_count is not None and expected_count != len(syllables):
                 alignment_exceptions += 1
             previous = unique.get(hanzi)
             if previous is not None:
@@ -61,9 +73,8 @@ class HailuPronunciation:
             node = trie
             for char in hanzi:
                 node = node.setdefault(char, {})
-            # Keep conflicting entries in the trie as an explicit ambiguity;
-            # never choose one pronunciation by row order.
-            node[None] = None if hanzi in conflicts else syllables
+            # First row in the source table wins when the same word occurs again.
+            node[None] = syllables
 
         self.trie = trie
         self.status = {
@@ -78,6 +89,7 @@ class HailuPronunciation:
 
     def convert_line(self, text: str) -> dict:
         output: list[str] = []
+        units: list[dict] = []
         oov: list[str] = []
         ambiguous: list[str] = []
         alignment_warnings: list[dict] = []
@@ -104,27 +116,28 @@ class HailuPronunciation:
             if best is not None:
                 end, syllables = best
                 phrase = text[pos:end]
-                if syllables is None:
-                    ambiguous.append(phrase)
-                    append_romanization(f"〔異讀待確認：{phrase}〕")
-                else:
-                    append_romanization(" ".join(syllables))
-                    if sum(_is_han_character(ch) for ch in phrase) != len(syllables):
-                        alignment_warnings.append({"text": phrase, "message": "字數與表內音節數不同，請人工確認對齊"})
+                append_romanization(" ".join(syllables))
+                units.append({"hanzi": phrase, "pinyin": " ".join(syllables)})
+                expected_count = _expected_syllable_count(phrase)
+                if expected_count is not None and expected_count != len(syllables):
+                    alignment_warnings.append({"text": phrase, "message": "字數與表內音節數不同，雙字幕以整詞對應"})
                 pos = end
                 continue
 
             char = text[pos]
             if _is_han_character(char):
                 oov.append(char)
-                append_romanization(f"〔未收錄字：{char}〕")
+                append_romanization(char)
+                units.append({"hanzi": char, "pinyin": char})
             else:
                 output.append(char)
+                units.append({"hanzi": char, "pinyin": char, "separator": True})
                 last_was_romanization = False
             pos += 1
 
         return {
             "text": "".join(output),
+            "units": units,
             "oov": list(dict.fromkeys(oov)),
             "ambiguous": list(dict.fromkeys(ambiguous)),
             "alignment_warnings": alignment_warnings,

@@ -31,7 +31,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("hakka-studio")
 lookup = ExcelLookup(DATA)
 db = WorksDB(DATA / "works.db")
-hailu_pronunciation = HailuPronunciation(DATA / "hailu_hanzi_pinyin.txt")
+hailu_pronunciation = HailuPronunciation(DATA / "HL客語標音檔.txt")
 app = FastAPI(title="客韻新唱 Hakka Songwriting Studio", version="1.0.0")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
@@ -42,7 +42,7 @@ class TextRequest(BaseModel):
 
 class TTSRequest(TextRequest):
     accent: str = "海陸腔"
-    input_type: Literal["hanzi", "pinyin"] = "hanzi"
+    input_type: Literal["hanzi", "pinyin", "zh-TW"] = "hanzi"
 
 
 class PublishRequest(BaseModel):
@@ -109,6 +109,7 @@ def hailu_hanzi_to_pinyin(req: TextRequest) -> dict:
     converted = [hailu_pronunciation.convert_line(line) for line in req.text.splitlines()]
     return {
         "lines": [item["text"] for item in converted],
+        "units": [item["units"] for item in converted],
         "oov": list(dict.fromkeys(char for item in converted for char in item["oov"])),
         "ambiguous": list(dict.fromkeys(word for item in converted for word in item["ambiguous"])),
         "alignment_warnings": [warning for item in converted for warning in item["alignment_warnings"]],

@@ -19,7 +19,7 @@ uvicorn main:app --reload
 ## 功能導覽
 
 - **歌詞生成**：古詩詞或主題提示可帶入華語草稿，由創作者手動撰寫與編修；目前沒有 AI 生成或翻譯 API。
-- **客語字音轉譯**：可編輯華語草稿、海陸客語漢字與拼音；拼音查表使用 `data/hailu_hanzi_pinyin.txt`，未收錄字、異讀及對齊例外均提示人工校訂。華語轉客語漢字仍由創作者手動處理；Gohakka Pro 可朗讀客語漢字，每次最多 300 字。
+- **客語字音轉譯**：可編輯華語草稿、海陸客語漢字與拼音；拼音查表使用 `data/HL客語標音檔.txt`，依較長詞條優先、相同詞條依檔案首列優先。「幾下」以二字合一音計算；含「番茄／蕃茄」的外來語詞條不列為字音數量不一致。未收錄字保留原漢字；雙字幕每組最多 12 個漢字，其他音節數不一致的詞條以整詞配對。華語轉客語漢字仍由創作者手動處理；Gohakka Pro 可朗讀客語漢字，每次最多 300 字。
 - **域外對音**：提供客語拼音輸入與域外對音結果欄位。核定對照表尚待提供，轉換暫停用，可手動編輯結果。
 - **Suno 提示詞**：以 `static/tags_config.json` 的六類標籤組裝英文 Style Prompt，含 `Taiwanese Hakka`／腔調／`Clear Articulation` 錨點、200 字元限制、互斥檢查、經典範本、隨機混搭，以及會依樂器和「洗腦副歌」變化的 Lyrics Template。倒字回饋僅存本機 LocalStorage；目前不串接 Suno API。
 - **創作集錦**：保存創作者名稱、歌曲名稱、客語歌詞、拼音及 Suno 提示詞。沿用 SQLite；作品資料與目前登入者無關，暫無帳號或權限功能。
@@ -34,8 +34,8 @@ C 區「域外對音」轉換仍待核定對照表；使用者可先手動編輯
 
 - `GET /health`：健康檢查。
 - `GET /api/hailu-dictionary/status`：回報新字表載入筆數及資料品質摘要。
-- `POST /api/hailu/hanzi-to-pinyin`：依使用者提供的字表做最長詞條查找，回傳拼音、未收錄字、異讀及對齊提示。
-- `POST /api/tts`：使用 Gohakka Pro `/v3/pro/audio/speech`。新版只提交使用者按下朗讀的客語漢字；未提交客語拼音，因官方 schema 未列拼音輸入模式。
+- `POST /api/hailu/hanzi-to-pinyin`：依 `HL客語標音檔.txt` 做最長詞條查找，回傳拼音、雙字幕配對單位、未收錄字及對齊提示。
+- `POST /api/tts`：使用 Gohakka Pro `/v3/pro/audio/speech`。客語朗讀提交客語漢字；華語欄位使用 `zh-TW` 模式；客語拼音不直接送出，因官方 schema 未列拼音輸入模式。
 - `POST /api/works`、`GET /api/works`、`GET /api/works/{id}`：新增及瀏覽創作集錦。
 - Suno 提示詞標籤及英文映射集中於 `static/tags_config.json`，組裝與防呆邏輯位於 `static/suno_prompt.js`。
 - 舊版相關 API（包含 `/api/hanzi-to-pinyin`、`/api/pinyin-to-viet`）仍保留；舊版 TTS 的拼音按鈕會提示服務不支援文件未列出的拼音來源模式。
@@ -46,7 +46,7 @@ C 區「域外對音」轉換仍待核定對照表；使用者可先手動編輯
 
 ## 海陸客語字音表及舊版 Excel Demo 資料
 
-新版字音服務讀取 `data/hailu_hanzi_pinyin.txt`，該檔由使用者提供的字表原樣複製。格式為每列一筆漢字詞條、Tab 分隔、後接空白分隔的拼音音節；程式保留表中拼音拼法，不自行改寫調值或音節。重複詞條若讀音衝突會標示待確認；詞條漢字數與音節數不同時照表顯示並提示校對。未收錄漢字不推測讀音。
+字音服務讀取 `data/HL客語標音檔.txt`，格式為每列一筆漢字詞條、Tab 分隔、後接空白分隔的拼音音節。較長詞條先查；相同詞條以檔案中首次出現者為準；程式保留表中拼法，不自行改寫調值或音節。「幾下」按兩字合一音計數；含「番茄／蕃茄」的外來語不列入字音數量不一致提示。未收錄漢字不推測讀音，並在拼音欄保留原字。其他字數與音節數不一致時，雙字幕整詞配對以免錯置。
 
 執行 `python init_sample_excel.py` 會在 `data/` 建立舊版使用的範例漢字/拼音和拼音/越語 Excel 對照表。它們僅供舊版流程展示，不代表正式海陸字音或 Suno 外譯規則。舊版 Excel 格式說明見 [`data/README_data.md`](data/README_data.md)。
 

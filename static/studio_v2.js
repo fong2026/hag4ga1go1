@@ -8,7 +8,7 @@
     poem: '', topic: '', mandarin: '',
     hakka: '', pinyin: '',
     styleZh: '', sunoPrompt: '', sunoRomanization: '', styleTagIds: [], dialectId: 'hailu',
-    creator: '', title: '',
+    creator: '', title: '', dualSubtitle: '',
   };
   let state;
   try { state = {...defaults, ...JSON.parse(localStorage.getItem(key) || '{}')}; }
@@ -25,7 +25,7 @@
     el.textContent = message; el.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2300);
   };
-  const field = (label, id, value, placeholder, rows = 5) => `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" rows="${rows}" placeholder="${esc(placeholder)}">${esc(value)}</textarea></div>`;
+  const field = (label, id, value, placeholder, rows = 5) => `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" rows="${rows}" placeholder="${esc(placeholder)}">${esc(value)}</textarea><div class="field-tools"><button class="btn secondary" type="button" data-copy="${id}">複製</button><button class="btn secondary" type="button" data-paste="${id}">貼上</button><button class="btn secondary" type="button" data-play="${id}">播放</button></div></div>`;
 
   root.classList.add('studio-v2');
   root.innerHTML = `
@@ -49,14 +49,15 @@
     </section>
     <section class="panel section-panel" id="section-pronunciation" role="tabpanel">
       <div class="panel-head"><div><h2>B　客語字音轉譯</h2><p class="muted">可手動編輯華語草稿、海陸客語漢字及客語拼音。</p></div><span class="tag">人工校訂</span></div>
-      <div class="status-note">華語轉海陸客語漢字仍由創作者手動轉寫與修訂。拼音標注使用你提供的《海陸客語漢字拼音表.txt》；未收錄字、異讀與字音數量不一致的詞條會標示供人工校訂。</div>
+      <div class="status-note">華語轉海陸客語漢字仍由創作者手動轉寫與修訂。未收錄字不轉譯，拼音欄保留原漢字。</div>
       ${field('參考華語詩詞／歌詞','sourceMandarin',state.mandarin,'可從歌詞生成區帶入，也可自行貼上',5)}
       <div class="grid2">${field('海陸客語漢字（可編輯）','hakka',state.hakka,'手動輸入或編修經確認的海陸客語歌詞',7)}${field('海陸客語拼音（可編輯）','pinyin',state.pinyin,'由提供的字表標注後可手動修訂',7)}</div>
-      <div class="button-row"><button class="btn" id="autoAnnotate" type="button">依提供的海陸字表標注拼音</button><button class="btn secondary" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div>
+      <div class="button-row"><button class="btn" id="autoAnnotate" type="button">依標音檔標注拼音</button><button class="btn secondary" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div>
       <div id="pronunciationStatus" aria-live="polite"></div>
       <div class="status-note">使用 Gohakka Pro 海陸腔語音服務；單次最多 300 字。按下朗讀才會將客語漢字送至服務，拼音不送出。</div>
       <div class="button-row"><button class="btn ghost" id="readHakka" type="button">🔊 朗讀客語漢字</button><audio id="hakkaAudio" controls hidden></audio></div>
       <div id="speechStatus" class="small-note" aria-live="polite"></div>
+      ${field('雙字幕（每句最多 12 字一組）','dualSubtitle',state.dualSubtitle || '','依客語漢字與拼音產生；每組漢字下方顯示對應拼音',8)}
     </section>
     <section class="panel section-panel" id="section-romanization" role="tabpanel">
       <div class="panel-head"><div><h2>C　域外對音</h2><p class="muted">整理送入 Suno 的客語拼音對音稿。</p></div><span class="tag">海陸腔</span></div>
@@ -78,7 +79,7 @@
       <div id="worksGrid" class="work-grid"><div class="empty">載入作品中…</div></div>
     </section>`;
 
-  const fields = ['poem','topic','mandarin','hakka','pinyin','sunoRomanization','creator','title'];
+  const fields = ['poem','topic','mandarin','hakka','pinyin','sunoRomanization','creator','title','dualSubtitle'];
   const bind = (id, keyName = id) => { const el = $('#'+id); if (el) { el.value = state[keyName] || ''; el.addEventListener('input', () => { state[keyName] = el.value; save(); }); } };
   fields.forEach(id => bind(id));
   const syncSource = () => { state.mandarin = $('#sourceMandarin').value; save(); };
@@ -86,6 +87,70 @@
   $('#sourceMandarin').addEventListener('input', syncSource);
   $('#sunoSource').value = state.pinyin;
   $('#sunoSource').addEventListener('input', e => { state.pinyin = e.target.value; save(); });
+  let pronunciationUnits = [];
+  function renderDualSubtitles(lines = null) {
+    if (lines) pronunciationUnits = lines;
+    const hanziLines = $('#hakka').value.split(/\r?\n/);
+    const pinyinLines = $('#pinyin').value.split(/\r?\n/);
+    const rendered = [];
+    const sentenceEnd = /[。！？!?；;]/;
+    hanziLines.forEach((raw, lineIndex) => {
+      const hanzi = [...raw];
+      const py = (pinyinLines[lineIndex] || '').trim().split(/\s+/).filter(Boolean);
+      let groups = [];
+      // Use the table's phrase groups when their syllables still match the editable pinyin.
+      const units = pronunciationUnits[lineIndex] || [];
+      if (units.length && units.filter(unit => !unit.separator).map(unit => unit.pinyin).join(' ').replace(/\s+/g,' ').trim() === py.join(' ')) {
+        let groupH = '', groupP = '', count = 0;
+        units.forEach(unit => {
+          if (unit.separator) {
+            if (groupH) { groups.push([groupH, groupP]); groupH = ''; groupP = ''; count = 0; }
+            if (unit.hanzi.trim()) {
+              if (sentenceEnd.test(unit.hanzi)) { groupH += unit.hanzi; groupP += unit.hanzi; groups.push([groupH, groupP]); groupH = ''; groupP = ''; count = 0; }
+              else { groupH += unit.hanzi; groupP += unit.hanzi; count += [...unit.hanzi].length; }
+            }
+            return;
+          }
+          const size = [...unit.hanzi].length;
+          if (groupH && count + size > 12) { groups.push([groupH, groupP]); groupH = ''; groupP = ''; count = 0; }
+          groupH += unit.hanzi; groupP += `${groupP ? ' ' : ''}${unit.pinyin}`; count += size;
+          if ([...unit.hanzi].some(ch => sentenceEnd.test(ch))) { groups.push([groupH,groupP]); groupH = ''; groupP = ''; count = 0; }
+        });
+        if (groupH) groups.push([groupH, groupP]);
+      } else {
+        let start = 0;
+        for (let i = 0; i < hanzi.length; i++) if (sentenceEnd.test(hanzi[i])) { groups.push([hanzi.slice(start,i+1).join(''), py.slice(start,i+1).join(' ')]); start=i+1; }
+        if (start < hanzi.length) groups.push([hanzi.slice(start).join(''), py.slice(start).join(' ')]);
+        const chunked=[]; groups.forEach(([h,p]) => { const chars=[...h]; const tokens=p.split(/\s+/).filter(Boolean); for(let i=0;i<chars.length;i+=12) chunked.push([chars.slice(i,i+12).join(''), chars.length===tokens.length?tokens.slice(i,i+12).join(' '):(i===0?p:'')]); }); groups=chunked;
+      }
+      if (groups.length) rendered.push(groups.map(([h,p]) => `${h}\n${p}`).join('\n'));
+    });
+    state.dualSubtitle = rendered.join('\n\n');
+    if ($('#dualSubtitle')) $('#dualSubtitle').value = state.dualSubtitle;
+    save();
+  }
+  ['hakka','pinyin'].forEach(id => $('#'+id).addEventListener('input', () => renderDualSubtitles()));
+  $$('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#'+button.dataset.copy).value); toast('已複製'); }
+    catch { toast('無法存取剪貼簿，請檢查瀏覽器權限'); }
+  }));
+  $$('[data-paste]').forEach(button => button.addEventListener('click', async () => {
+    try { const el=$('#'+button.dataset.paste); el.value=await navigator.clipboard.readText(); el.dispatchEvent(new Event('input',{bubbles:true})); toast('已貼上'); }
+    catch { toast('無法讀取剪貼簿，請檢查瀏覽器權限'); }
+  }));
+  $$('[data-play]').forEach(button => button.addEventListener('click', async () => {
+    const id=button.dataset.play;
+    const hakkaIds=['hakka','pinyin','sunoSource','sunoRomanization'];
+    const input_type=hakkaIds.includes(id)?'hanzi':'zh-TW';
+    const text=(input_type==='hanzi'?$('#hakka').value:$('#'+id).value).trim();
+    if(!text) return toast('請先輸入要朗讀的文字');
+    if([...text].length>300) return toast('單次最多朗讀 300 字，請分段朗讀');
+    const status=$('#speechStatus'), player=$('#hakkaAudio'); status.textContent='正在請求朗讀…';
+    try { const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,accent:'hailu',input_type})});
+      if((response.headers.get('content-type')||'').includes('application/json')) { const message=await response.json(); status.textContent=message.message||'朗讀服務暫不可用。'; return; }
+      if(!response.ok) throw new Error(); if(speechUrl) URL.revokeObjectURL(speechUrl); speechUrl=URL.createObjectURL(await response.blob()); player.src=speechUrl; player.hidden=false; status.textContent='朗讀音訊已產生。'; await player.play();
+    } catch { status.textContent='朗讀服務連線失敗，請稍後重試。'; }
+  }));
   $('#readHakka').addEventListener('click', async () => {
     const text = $('#hakka').value.trim();
     const status = $('#speechStatus'); const player = $('#hakkaAudio');
@@ -114,18 +179,19 @@
   $('#autoAnnotate').addEventListener('click', async () => {
     const text = $('#hakka').value;
     if (!text.trim()) return toast('請先輸入海陸客語漢字');
-    const status = $('#pronunciationStatus'); status.innerHTML = '<div class="status-note">正在依提供的字表查找…</div>';
+    const status = $('#pronunciationStatus'); status.innerHTML = '<div class="status-note">正在依標音檔查找…</div>';
     try {
       const result = await api('/api/hailu/hanzi-to-pinyin', {
         method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({text}),
       });
       state.hakka = text; state.pinyin = result.lines.join('\n'); $('#pinyin').value = state.pinyin; save();
+      renderDualSubtitles(result.units || []);
       const notes = [];
       if (result.oov.length) notes.push(`<div class="status-note pending">字表未收錄，請手動補音：${result.oov.map(esc).join('、')}</div>`);
-      if (result.ambiguous.length) notes.push(`<div class="status-note pending">字表有多個讀音，未自動選擇：${result.ambiguous.map(esc).join('、')}</div>`);
+      if (result.ambiguous.length) notes.push(`<div class="status-note pending">字表有多個讀音，依標音檔最前列採用：${result.ambiguous.map(esc).join('、')}</div>`);
       if (result.alignment_warnings.length) notes.push(`<div class="status-note pending">${result.alignment_warnings.map(x => `${esc(x.text)}：${esc(x.message)}`).join('<br>')}</div>`);
       const dictionary = result.dictionary || {};
-      notes.unshift(`<div class="status-note">資料來源：${esc(dictionary.source || '未知')}；詞條 ${Number(dictionary.entries || 0).toLocaleString()} 筆。拼音欄可直接修改。</div>`);
+      notes.unshift(`<div class="status-note">資料來源：${esc(dictionary.source || '未知')}；詞條 ${Number(dictionary.entries || 0).toLocaleString()} 筆。未收錄字保留原漢字；拼音欄可直接修改。</div>`);
       status.innerHTML = notes.join(''); toast('已依字表查找，請檢查提示並校訂');
     } catch {
       status.innerHTML = '<div class="status-note pending">字音查找失敗，請確認伺服器已啟動。</div>';

@@ -13,6 +13,8 @@
 .studio-v2 .status-note{padding:13px 15px;border-radius:12px;background:#eef2e8;color:#56654c;margin:14px 0;line-height:1.65}
 .studio-v2 .status-note.pending{background:#fff3c4;color:#755e16}
 .studio-v2 .field textarea{min-height:150px}
+.studio-v2 .field-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.studio-v2 .field-tools .btn{padding:7px 12px;font-size:13px}
 .studio-v2 .grid2>.panel{margin:0}
 .studio-v2 .work-card{height:100%}
 .studio-v2 .work-card .detail-pre{max-height:180px;overflow:auto}

@@ -20,6 +20,7 @@ from excel_loader import ExcelLookup
 from works_db import WorksDB
 from tts_service import synthesize
 from pronunciation_service import HailuPronunciation
+from external_romanization import ExternalRomanization
 
 ROOT = Path(__file__).parent
 load_dotenv(ROOT / ".env")
@@ -32,6 +33,7 @@ logger = logging.getLogger("hakka-studio")
 lookup = ExcelLookup(DATA)
 db = WorksDB(DATA / "works.db")
 hailu_pronunciation = HailuPronunciation(DATA / "HL客語標音檔.txt")
+external_romanization = ExternalRomanization(ROOT / "域外拼音對照表.txt")
 app = FastAPI(title="客韻新唱 Hakka Songwriting Studio", version="1.0.0")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
@@ -66,6 +68,7 @@ class StyleRequest(BaseModel):
 def startup() -> None:
     lookup.load()
     hailu_pronunciation.load()
+    external_romanization.load()
     db.initialize()
 
 
@@ -91,7 +94,13 @@ def legacy_work_page(work_id: int) -> str:
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "accent": "海陸腔", "excel": lookup.status, "hailu_dictionary": hailu_pronunciation.status}
+    return {
+        "status": "ok",
+        "accent": "海陸腔",
+        "excel": lookup.status,
+        "hailu_dictionary": hailu_pronunciation.status,
+        "external_romanization": external_romanization.status,
+    }
 
 
 @app.get("/api/lookup/status")
@@ -129,6 +138,16 @@ def pinyin_to_viet(req: TextRequest) -> dict:
     lines = req.text.splitlines()
     converted = [lookup.viet_line(line) for line in lines]
     return {"lines": [item["text"] for item in converted], "oov": [item["oov"] for item in converted]}
+
+
+@app.post("/api/hailu/pinyin-to-external")
+def hailu_pinyin_to_external(req: TextRequest) -> dict:
+    converted = [external_romanization.convert_line(line) for line in req.text.splitlines()]
+    return {
+        "lines": [item["text"] for item in converted],
+        "oov": list(dict.fromkeys(token for item in converted for token in item["oov"])),
+        "table": external_romanization.status,
+    }
 
 
 @app.post("/api/translate-style-zh")

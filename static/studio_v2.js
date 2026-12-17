@@ -61,10 +61,11 @@
     </section>
     <section class="panel section-panel" id="section-romanization" role="tabpanel">
       <div class="panel-head"><div><h2>C　域外對音</h2><p class="muted">整理送入 Suno 的客語拼音對音稿。</p></div><span class="tag">海陸腔</span></div>
-      <div class="status-note pending">Suno 域外拼音對照表尚待提供。現有越語 Demo 對照不會套用於此欄位。</div>
+      <div class="status-note">依專案根目錄「域外拼音對照表.txt」逐音節查表轉換；未收錄的拼音會保留原文並列出供檢查。</div>
       ${field('海陸客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}
-      ${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'待正式外譯表核定後手動整理',6)}
-      <div class="button-row"><button class="btn" type="button" disabled title="正式外譯表待提供">依核定外譯表轉換（待資料）</button></div>
+      ${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'可手動修改轉換結果',6)}
+      <div class="button-row"><button class="btn" id="convertExternal" type="button">依對照表轉換</button></div>
+      <div id="externalStatus" aria-live="polite"></div>
     </section>
     <section class="panel section-panel" id="section-suno" role="tabpanel">
       <div class="panel-head"><div><h2>D　Suno 提示詞</h2><p class="muted">組合曲風提示詞與歌詞結構範本；不呼叫 Suno API。</p></div><span class="tag">本地提示詞</span></div>
@@ -218,6 +219,22 @@
   }));
   $('#copyToHakka').addEventListener('click', () => { state.mandarin = $('#mandarin').value; $('#sourceMandarin').value = state.mandarin; save(); showSection('pronunciation'); });
   $('#copyToRomanization').addEventListener('click', () => { state.pinyin = $('#pinyin').value; $('#sunoSource').value = state.pinyin; save(); showSection('romanization'); });
+  $('#convertExternal').addEventListener('click', async () => {
+    const source = $('#sunoSource').value;
+    if (!source.trim()) return toast('請先輸入海陸客語拼音');
+    const status = $('#externalStatus'); status.innerHTML = '<div class="status-note">正在依域外拼音對照表轉換…</div>';
+    try {
+      const result = await api('/api/hailu/pinyin-to-external', {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({text:source}),
+      });
+      state.sunoRomanization = result.lines.join('\n'); $('#sunoRomanization').value = state.sunoRomanization; save();
+      const notes = [`<div class="status-note">資料來源：${esc(result.table?.source || '未知')}；對照 ${Number(result.table?.entries || 0).toLocaleString()} 個音節。轉換結果可手動編輯。</div>`];
+      if (result.oov.length) notes.push(`<div class="status-note pending">下列拼音未收錄，已保留原文：${result.oov.map(esc).join('、')}</div>`);
+      status.innerHTML = notes.join(''); toast('域外對音轉換完成');
+    } catch {
+      status.innerHTML = '<div class="status-note pending">域外對音轉換失敗，請確認對照表已載入。</div>';
+    }
+  });
   async function api(url, options = {}) {
     const response = await fetch(url, options);
     if (!response.ok) throw new Error((await response.text()).slice(0, 240));

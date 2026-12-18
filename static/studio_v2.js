@@ -32,28 +32,26 @@
   root.innerHTML = `
     <div class="hero"><div><div class="eyebrow">HAKKA SONGWRITING · HAILU</div><h1>客韻新唱</h1><p>從華語草稿、海陸客語字音到 Suno 提示詞，逐步整理你的創作。</p></div><span class="tag">海陸腔</span></div>
     <section class="panel section-panel" id="section-workflow" role="tabpanel">
-      <div class="panel-head"><div><h2>古詩詞新譯</h2><p class="muted">將古詩詞轉為可編輯的華語新詩。</p></div><span class="tag">逐步編修</span></div>
+      <div class="panel-head"><div><h2>古詩詞新譯</h2><p class="muted">將文言詩詞轉為可編輯的新譯詩詞。</p></div><span class="tag">逐步編修</span></div>
       <div class="workflow-grid">
-        <article class="workflow-card" id="workflow-stage-1"><h3>古詩詞</h3><label for="wfPoem">古詩詞原文</label><textarea id="wfPoem" rows="5" placeholder="月落烏啼霜滿天，江楓漁火對愁眠。">${esc(state.poem)}</textarea><div class="workflow-tools"><span id="wfPoemCount" class="small-note">字數：0</span><button class="btn secondary small" id="wfClearPoem" type="button">清空</button><button class="btn secondary small" id="wfSamplePoem" type="button">載入範例詩詞</button></div><div id="wfStage1Message" class="workflow-message" aria-live="polite"></div><button class="btn workflow-submit" id="wfStep1" type="button">轉譯成華語新詩 →</button></article>
-        <article class="workflow-card" id="workflow-stage-2"><h3>華語新詩</h3><div id="wfStep2Stale" class="workflow-stale" hidden>古詩詞內容已更新，如需同步請重新點擊轉譯按鈕。</div><label for="wfModernPoem">華語新詩（可直接貼上或編輯）</label><textarea id="wfModernPoem" rows="7" placeholder="轉譯結果會顯示在這裡，也可以直接貼上或手動編修。">${esc(state.mandarin)}</textarea><div id="wfStage2Message" class="workflow-message" aria-live="polite"></div></article>
+        <article class="workflow-card" id="workflow-stage-1"><h3>文言詩詞</h3><label for="wfPoem">文言詩詞原文</label><textarea id="wfPoem" rows="7" placeholder="月落烏啼霜滿天，江楓漁火對愁眠。">${esc(state.poem)}</textarea><div class="workflow-tools"><span id="wfPoemCount" class="small-note">字數：0</span><button class="btn secondary small" id="wfClearPoem" type="button">清空</button><button class="btn secondary small" id="wfSamplePoem" type="button">載入範例詩詞</button></div><div id="wfStage1Message" class="workflow-message" aria-live="polite"></div><button class="btn workflow-submit" id="wfStep1" type="button">轉譯成新詩</button></article>
+        <article class="workflow-card" id="workflow-stage-2"><h3>新譯詩詞</h3><div id="wfStep2Stale" class="workflow-stale" hidden>文言詩詞內容已更新，如需同步請重新點擊轉譯按鈕。</div><label for="wfModernPoem">新譯詩詞</label><textarea id="wfModernPoem" rows="7" placeholder="轉譯結果會顯示在這裡，也可以直接貼上或手動編修。">${esc(state.mandarin)}</textarea><div id="wfStage2Message" class="workflow-message" aria-live="polite"></div><button class="btn secondary" id="copyToLyrics" type="button">帶到客語歌詞生成頁</button></article>
       </div>
     </section>
     <section class="panel section-panel" id="section-lyrics" role="tabpanel">
-      <div class="panel-head"><div><h2>A　歌詞生成</h2><p class="muted">目前不串接 AI；請自行撰寫或編修華語新詩與歌詞。</p></div><span class="tag">手動創作</span></div>
+      <div class="panel-head"><div><h2>客語歌詞生成</h2><p class="muted">輸入新譯詩詞，使用 GoHakka 轉成海陸客語後仍可手動編輯。</p></div><span class="tag">海陸腔</span></div>
       <div class="grid2">
-        <div class="panel"><h3>古詩詞轉華語新詩</h3>${field('古詩詞原文','poem',state.poem,'貼上希望改寫的古詩詞',4)}<div class="button-row"><button class="btn secondary" type="button" data-use="poem">帶入草稿供手動改寫</button></div></div>
-        <div class="panel"><h3>主題提示寫華語歌詞</h3>${field('主題、意象或寫作方向','topic',state.topic,'例如：雨後返鄉、桐花、家人與山城',4)}<div class="button-row"><button class="btn secondary" type="button" data-use="topic">帶入草稿供手動編寫</button></div></div>
+        <div class="panel"><h3>新譯詩詞</h3>${field('新譯詩詞','mandarin',state.mandarin,'貼上或編修新譯詩詞',8)}</div>
+        <div class="panel"><h3>客語歌詞</h3>${field('海陸客語歌詞','hakkaLyrics',state.hakka,'轉譯結果會顯示於此，也可手動修改',8)}</div>
       </div>
-      ${field('華語新詩／歌詞草稿','mandarin',state.mandarin,'在此自行撰寫、改寫及編修華語歌詞',8)}
-      <div class="button-row"><button class="btn" id="copyToHakka" type="button">帶到客語字音區</button></div>
-      <p class="small-note">「帶入」只會複製你輸入的文字，不會自動生成或改寫歌詞。</p>
+      <div id="hakkaTranslationStatus" class="small-note" role="status"></div>
+      <div class="button-row"><button class="btn" id="translateHakka" type="button">轉成海陸客語</button><button class="btn secondary" id="copyToHakkaPronunciation" type="button">帶到客語漢字標音</button></div>
     </section>
     <section class="panel section-panel" id="section-pronunciation" role="tabpanel">
-      <div class="panel-head"><div><h2>B　客語字音轉譯</h2><p class="muted">可手動編輯華語草稿、海陸客語漢字及客語拼音。</p></div><span class="tag">人工校訂</span></div>
-      <div class="status-note">華語轉海陸客語漢字仍由創作者手動轉寫與修訂。未收錄字不轉譯，拼音欄保留原漢字。</div>
-      ${field('參考華語詩詞／歌詞','sourceMandarin',state.mandarin,'可從歌詞生成區帶入，也可自行貼上',5)}
+      <div class="panel-head"><div><h2>客語漢字標音</h2><p class="muted">可手動編輯海陸客語漢字及客語拼音。</p></div><span class="tag">人工校訂</span></div>
+      <div class="status-note">未收錄字不轉譯，拼音欄保留原漢字。</div>
       <div class="grid2">${field('海陸客語漢字（可編輯）','hakka',state.hakka,'手動輸入或編修經確認的海陸客語歌詞',7)}${field('海陸客語拼音（可編輯）','pinyin',state.pinyin,'由提供的字表標注後可手動修訂',7)}</div>
-      <div class="button-row"><button class="btn" id="autoAnnotate" type="button">依標音檔標注拼音</button><button class="btn secondary" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div>
+      <div class="button-row"><button class="btn" id="autoAnnotate" type="button">標注客語拼音</button><button class="btn secondary" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div>
       <div id="pronunciationStatus" aria-live="polite"></div>
       <div class="status-note">使用 Gohakka Pro 海陸腔語音服務；單次最多 300 字。按下朗讀才會將客語漢字送至服務，拼音不送出。</div>
       <div class="button-row"><button class="btn ghost" id="readHakka" type="button">🔊 朗讀客語漢字</button><audio id="hakkaAudio" controls hidden></audio></div>
@@ -62,14 +60,15 @@
     </section>
     <section class="panel section-panel" id="section-romanization" role="tabpanel">
       <div class="panel-head"><div><h2>C　域外對音</h2><p class="muted">整理送入 Suno 的客語拼音對音稿。</p></div><span class="tag">海陸腔</span></div>
-      <div class="status-note">此區保留手動整理與編輯；自動域外對音請使用「五階段工作流」的步驟 4。</div>
+      <div class="status-note">將客語拼音對音稿貼入左欄，再編輯右欄結果。</div>
       ${field('海陸客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}
       ${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'可手動修改轉換結果',6)}
     </section>
     <section class="panel section-panel" id="section-suno" role="tabpanel">
-      <div class="panel-head"><div><h2>D　Suno 提示詞</h2><p class="muted">組合曲風提示詞與歌詞結構範本；不呼叫 Suno API。</p></div><span class="tag">本地提示詞</span></div>
+      <div class="panel-head"><div><h2>Suno 提示詞</h2></div><span class="tag">海陸腔</span></div>
       <div id="promptBuilder"><div class="empty">載入客語曲風標籤…</div></div>
       <div class="field"><label for="sunoLyrics">Suno 歌詞（可編輯）</label><textarea id="sunoLyrics" rows="12" placeholder="可將階段 5 域外對音帶入此處，再自行編修。">${esc(state.sunoLyrics)}</textarea></div>
+      <div class="button-row"><a class="btn secondary" href="https://suno.com/discover" target="_blank" rel="noopener noreferrer">前往 Suno</a></div>
     </section>
     <section class="panel section-panel" id="section-collection" role="tabpanel">
       <div class="panel-head"><div><h2>E　創作集錦</h2><p class="muted">保存創作者、歌曲名稱、客語歌詞、拼音與 Suno 提示詞。</p></div><span class="tag">輕量保存</span></div>
@@ -83,15 +82,16 @@
   const fields = ['poem','topic','mandarin','hakka','pinyin','sunoRomanization','creator','title','dualSubtitle','sunoLyrics'];
   const bind = (id, keyName = id) => { const el = $('#'+id); if (el) { el.value = state[keyName] || ''; el.addEventListener('input', () => { state[keyName] = el.value; save(); }); } };
   fields.forEach(id => bind(id));
-  const syncSource = () => { state.mandarin = $('#sourceMandarin').value; save(); };
-  $('#sourceMandarin').value = state.mandarin;
-  $('#sourceMandarin').addEventListener('input', syncSource);
+  const lyricsHakkaField = $('#hakkaLyrics'), pronunciationHakkaField = $('#hakka');
+  lyricsHakkaField.value = state.hakka;
+  lyricsHakkaField.addEventListener('input', () => { state.hakka = lyricsHakkaField.value; pronunciationHakkaField.value = state.hakka; save(); });
+  pronunciationHakkaField.addEventListener('input', () => { lyricsHakkaField.value = pronunciationHakkaField.value; });
   $('#sunoSource').value = state.pinyin;
   $('#sunoSource').addEventListener('input', e => { state.pinyin = e.target.value; save(); });
   const ttsPlaybackRate = 0.72;
   const workflowBindings = [
     ['wfPoem','poem',['#poem'],'mandarin','#wfStep2Stale'],
-    ['wfModernPoem','mandarin',['#mandarin','#sourceMandarin'],null,null],
+    ['wfModernPoem','mandarin',['#mandarin'],null,null],
   ];
   function updateStale(nextKey, noticeSelector) {
     if (!noticeSelector) return;
@@ -140,11 +140,11 @@
   $('#wfPoem').addEventListener('input', () => { $('#wfPoemCount').textContent = `字數：${[...$('#wfPoem').value].length}`; });
   $('#wfClearPoem').addEventListener('click', () => { $('#wfPoem').value=''; $('#wfPoem').dispatchEvent(new Event('input',{bubbles:true})); showWorkflowMessage(1,'古詩詞已清空。'); });
   $('#wfSamplePoem').addEventListener('click', () => { $('#wfPoem').value='月落烏啼霜滿天，江楓漁火對愁眠。\n姑蘇城外寒山寺，夜半鐘聲到客船。'; $('#wfPoem').dispatchEvent(new Event('input',{bubbles:true})); showWorkflowMessage(1,'已載入《楓橋夜泊》範例。'); });
-  const step1Label='步驟 1：轉譯成華語新詩 →';
+  const step1Label='轉譯成新詩';
   $('#wfStep1').addEventListener('click', async () => {
     const poem=$('#wfPoem').value; if(!poem.trim()) return showWorkflowMessage(1,'請先輸入古詩詞內容。',true);
     const button=$('#wfStep1'); loadingButton(button,true,step1Label); showWorkflowMessage(1,'正在轉譯古詩詞…');
-    try { const result=await workflowRequest('/api/translate-poem',{poem}); if($('#wfPoem').value!==poem) return showWorkflowMessage(1,'送出後古詩詞已有修改，已保留目前內容；請重新點擊轉譯。',true); setWorkflowValue('mandarin',result.modernPoem); $('#wfStep2Stale').hidden=true; showWorkflowMessage(1,'華語新詩已送至階段 2，仍可手動編修。'); }
+    try { const result=await workflowRequest('/api/translate-poem',{poem}); if($('#wfPoem').value!==poem) return showWorkflowMessage(1,'送出後文言詩詞已有修改，已保留目前內容；請重新點擊轉譯。',true); setWorkflowValue('mandarin',result.modernPoem); $('#wfStep2Stale').hidden=true; showWorkflowMessage(1,'新譯詩詞已產生，仍可手動編修。'); }
     catch(error){ showWorkflowMessage(1,error.message,true); } finally { loadingButton(button,false,step1Label); }
   });
   let pronunciationUnits = [];
@@ -156,11 +156,13 @@
     const sentenceEnd = /[。！？!?；;]/;
     hanziLines.forEach((raw, lineIndex) => {
       const hanzi = [...raw];
-      const py = (pinyinLines[lineIndex] || '').trim().split(/\s+/).filter(Boolean);
+      const py = (pinyinLines[lineIndex] || '').trim().split(/\s+/).map(token => token.replace(/[，,。！？!?；;、]/g,'')).filter(Boolean);
       let groups = [];
       // Use the table's phrase groups when their syllables still match the editable pinyin.
       const units = pronunciationUnits[lineIndex] || [];
-      if (units.length && units.filter(unit => !unit.separator).map(unit => unit.pinyin).join(' ').replace(/\s+/g,' ').trim() === py.join(' ')) {
+      const normalizePinyin = value => value.replace(/[\s，,。！？!?；;、]/g,'');
+      const normalizeHanzi = value => value.replace(/[\s]/g,'');
+      if (units.length && normalizeHanzi(units.map(unit => unit.hanzi).join('')) === normalizeHanzi(raw) && normalizePinyin(units.filter(unit => !unit.separator).map(unit => unit.pinyin).join(' ')) === normalizePinyin(py.join(' '))) {
         let groupH = '', groupP = '', count = 0;
         units.forEach(unit => {
           if (unit.separator) {
@@ -178,10 +180,22 @@
         });
         if (groupH) groups.push([groupH, groupP]);
       } else {
-        let start = 0;
-        for (let i = 0; i < hanzi.length; i++) if (sentenceEnd.test(hanzi[i])) { groups.push([hanzi.slice(start,i+1).join(''), py.slice(start,i+1).join(' ')]); start=i+1; }
-        if (start < hanzi.length) groups.push([hanzi.slice(start).join(''), py.slice(start).join(' ')]);
-        const chunked=[]; groups.forEach(([h,p]) => { const chars=[...h]; const tokens=p.split(/\s+/).filter(Boolean); for(let i=0;i<chars.length;i+=12) chunked.push([chars.slice(i,i+12).join(''), chars.length===tokens.length?tokens.slice(i,i+12).join(' '):(i===0?p:'')]); }); groups=chunked;
+        const isPunctuation = char => /[。！？!?；;，,、\s]/.test(char);
+        const totalChars = hanzi.filter(char => !isPunctuation(char)).length;
+        let consumedChars = 0, consumedSyllables = 0, cursor = 0;
+        groups = [];
+        while (cursor < hanzi.length) {
+          let end = Math.min(cursor + 12, hanzi.length);
+          const sentenceBreak = hanzi.findIndex((char, index) => index >= cursor && index < end && sentenceEnd.test(char));
+          if (sentenceBreak >= 0) end = sentenceBreak + 1;
+          if (end <= cursor) end = cursor + 1;
+          const chunk = hanzi.slice(cursor, end);
+          const chunkChars = chunk.filter(char => !isPunctuation(char)).length;
+          consumedChars += chunkChars;
+          const syllableEnd = consumedChars >= totalChars ? py.length : Math.round(consumedChars / Math.max(totalChars, 1) * py.length);
+          groups.push([chunk.join(''), py.slice(consumedSyllables, syllableEnd).join(' ')]);
+          consumedSyllables = syllableEnd; cursor = end;
+        }
       }
       if (groups.length) rendered.push(groups.map(([h,p]) => `${h}\n${p}`).join('\n'));
     });
@@ -200,9 +214,8 @@
   }));
   $$('[data-play]').forEach(button => button.addEventListener('click', async () => {
     const id=button.dataset.play;
-    const hakkaIds=['hakka','pinyin','sunoSource','sunoRomanization'];
-    const input_type=hakkaIds.includes(id)?'hanzi':'zh-TW';
-    const text=(input_type==='hanzi'?$('#hakka').value:$('#'+id).value).trim();
+    const input_type=['hakka','hakkaLyrics'].includes(id)?'hanzi':['pinyin','sunoSource','sunoRomanization'].includes(id)?'pinyin':'zh-TW';
+    const text=$('#'+id).value.trim();
     if(!text) return toast('請先輸入要朗讀的文字');
     if([...text].length>300) return toast('單次最多朗讀 300 字，請分段朗讀');
     const status=$('#speechStatus'), player=$('#hakkaAudio'); status.textContent='正在請求朗讀…';
@@ -276,13 +289,32 @@
     if (!source.trim()) return toast('請先輸入古詩詞或主題提示');
     state.mandarin = source; $('#mandarin').value = source; save(); toast('已帶入華語草稿，請自行編修');
   }));
-  $('#copyToHakka').addEventListener('click', () => { state.mandarin = $('#mandarin').value; $('#sourceMandarin').value = state.mandarin; save(); showSection('pronunciation'); });
   $('#copyToRomanization').addEventListener('click', () => { state.pinyin = $('#pinyin').value; $('#sunoSource').value = state.pinyin; save(); showSection('romanization'); });
   async function api(url, options = {}) {
     const response = await fetch(url, options);
-    if (!response.ok) throw new Error((await response.text()).slice(0, 240));
+    if (!response.ok) {
+      let message = '服務暫時無法完成，原有文字未變更。';
+      try { const data = await response.json(); if (typeof data.detail === 'string') message = data.detail; } catch {}
+      throw new Error(message);
+    }
     return response.json();
   }
+  $('#copyToLyrics').addEventListener('click', () => {
+    state.mandarin = $('#wfModernPoem').value; $('#mandarin').value = state.mandarin; save(); showSection('lyrics');
+  });
+  $('#translateHakka').addEventListener('click', async event => {
+    const source = $('#mandarin').value.trim();
+    if (!source) return toast('請先輸入新譯詩詞');
+    const button = event.currentTarget, label = '轉成海陸客語';
+    const status = $('#hakkaTranslationStatus'); loadingButton(button, true, label); status.textContent = '正在透過 GoHakka 翻譯…';
+    try {
+      const result = await api('/api/translate-to-hakka', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({modernPoem:source,dialect:'海陸'})});
+      if ($('#mandarin').value.trim() !== source) { status.textContent = '新譯詩詞已在送出後修改，保留原有客語歌詞；請再次轉譯。'; return; }
+      state.hakka = result.hakkaLyrics; $('#hakkaLyrics').value = result.hakkaLyrics; $('#hakka').value = result.hakkaLyrics; save(); status.textContent = 'GoHakka 已完成海陸客語翻譯，歌詞仍可手動編輯。';
+    } catch (error) { status.textContent = error.message; }
+    finally { loadingButton(button, false, label); }
+  });
+  $('#copyToHakkaPronunciation').addEventListener('click', () => { state.hakka = $('#hakka').value; save(); showSection('pronunciation'); });
   async function mountPromptBuilder() {
     try {
       const config = await api('/static/tags_config.json');

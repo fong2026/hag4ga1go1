@@ -6,9 +6,7 @@
     constructor(config, saved = {}) {
       this.config = config;
       this.selectedTagIds = new Set(saved.tagIds || []);
-      this.selectedDialectId = config.dialects.some(d => d.id === saved.dialectId)
-        ? saved.dialectId
-        : (config.dialects.some(d => d.id === 'hailu') ? 'hailu' : config.dialects[0]?.id);
+      this.selectedDialectId = 'hailu';
       this.tagMap = new Map();
       for (const category of config.categories) {
         for (const tag of category.tags) this.tagMap.set(tag.id, {...tag, categoryId: category.id, category});
@@ -40,7 +38,7 @@
       return null;
     }
 
-    promptFor(ids = this.selectedTagIds, dialectId = this.selectedDialectId) {
+    promptFor(ids = this.selectedTagIds, dialectId = 'hailu') {
       const dialect = this.config.dialects.find(d => d.id === dialectId);
       const mappings = this.selectedTags(ids).filter(tag => !tag.isStructureBoost && tag.en).map(tag => tag.en);
       return [this.config.settings.basePrefix, dialect?.en, ...mappings, this.config.settings.baseSuffix]
@@ -97,7 +95,6 @@
     }
 
     render() {
-      const dialectOptions = this.config.dialects.map(d => `<option value="${esc(d.id)}">${esc(d.zh)}</option>`).join('');
       const presetButtons = this.config.presets.map(p => `<button class="btn secondary small preset-btn" type="button" data-preset="${esc(p.id)}" title="${esc(p.description)}">${esc(p.name)}</button>`).join('');
       const categories = [...this.config.categories].sort((a,b) => a.order - b.order).map(category => `
         <fieldset class="tag-category" data-category="${esc(category.id)}">
@@ -106,8 +103,8 @@
         </fieldset>`).join('');
       this.container.innerHTML = `
         <div class="prompt-toolbar">
-          <label class="field dialect-field"><span>客語腔調</span><select id="promptDialect">${dialectOptions}</select></label>
-          <button class="btn secondary" id="randomMix" type="button">🎲 手氣不錯・隨機混搭</button>
+          <span class="tag">客語腔調：海陸腔</span>
+          <button class="btn secondary" id="randomMix" type="button">🎲 AI隨機混搭</button>
         </div>
         <div class="prompt-presets"><strong>經典客家靈感範本</strong><div class="button-row">${presetButtons}</div></div>
         ${categories}
@@ -120,18 +117,6 @@
         </div>
         <div class="field"><label for="lyricsTemplate">歌詞結構範本</label><textarea id="lyricsTemplate" rows="14" spellcheck="false"></textarea><div class="button-row"><button class="btn secondary" id="copyLyricsTemplate" type="button">複製歌詞範本</button></div></div>`;
 
-      this.container.querySelector('#promptDialect').value = this.selectedDialectId;
-      this.container.querySelector('#promptDialect').addEventListener('change', event => {
-        if (this.promptFor(this.selectedTagIds, event.target.value).length > this.config.settings.maxChars) {
-          this.message = `這個腔調會使提示詞超過 ${this.config.settings.maxChars} 字元，已還原。`;
-          event.target.value = this.selectedDialectId;
-          this.update();
-          return;
-        }
-        this.selectedDialectId = event.target.value;
-        this.message = '';
-        this.update();
-      });
       this.container.querySelectorAll('[data-tag-id]').forEach(button => button.addEventListener('click', () => this.toggle(button.dataset.tagId)));
       this.container.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => this.applyPreset(button.dataset.preset)));
       this.container.querySelector('#randomMix').addEventListener('click', () => this.randomMix());
@@ -194,7 +179,7 @@
         }
         ids.add(id);
       }
-      const dialect = this.config.dialects.some(d => d.id === preset.dialect) ? preset.dialect : this.selectedDialectId;
+      const dialect = 'hailu';
       if (this.promptFor(ids, dialect).length > this.config.settings.maxChars) {
         this.message = `「${preset.name}」超過 ${this.config.settings.maxChars} 字元，未套用。`;
         this.update();
@@ -228,7 +213,6 @@
       const prompt = this.promptFor();
       const promptInput = this.container.querySelector('#sunoPrompt');
       promptInput.value = prompt;
-      this.container.querySelector('#promptDialect').value = this.selectedDialectId;
       this.container.querySelector('#lyricsTemplate').value = this.lyricsTemplate();
       this.updateMeter(prompt);
 

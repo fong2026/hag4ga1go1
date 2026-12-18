@@ -23,6 +23,7 @@ from tts_service import synthesize
 from pronunciation_service import HailuPronunciation
 from gemini_service import generate_text
 from external_phonetic_table import ExternalPhoneticTable
+from gohakka_translation import translate_mandarin_to_hailu
 
 ROOT = Path(__file__).parent
 load_dotenv(ROOT / ".env")
@@ -178,24 +179,13 @@ async def translate_poem(req: PoemTranslationRequest) -> dict:
 @app.post("/api/translate-to-hakka")
 async def translate_to_hakka(req: HakkaTranslationRequest) -> dict:
     if not req.modernPoem.strip():
-        raise HTTPException(status_code=422, detail="請先輸入華語新詩內容。")
-    dialect_name = "海陸腔" if req.dialect == "海陸" else "四縣腔"
-    tags_instruction = (
-        "適當段落請加上英文 Suno 標籤，標籤各自獨立一行，例如 [Verse 1]、[Chorus]。"
-        if req.addSunoTags else "不要加上段落標籤。"
-    )
-    system_instruction = (
-        f"你是一位熟悉台灣客家語與歌曲創作的寫作者。請將輸入的繁體中文現代新詩，轉寫成自然、易唱的{dialect_name}客語漢字歌詞。"
-        "保留原詩核心意象與情感，使用適合歌唱的分行與節奏。"
-        f"{tags_instruction}若輸入已有英文方括號 Suno 標籤，必須原樣保留所有標籤。僅輸出歌詞正文，不附加解釋、拼音或前言。"
-        "不要把客語拼音混入漢字歌詞。"
-    )
-    lyrics = await generate_text(system_instruction, req.modernPoem, temperature=0.55)
-    original_tags = suno_tags(req.modernPoem)
-    if original_tags and suno_tags(lyrics) != original_tags:
-        raise HTTPException(status_code=502, detail="客語歌詞轉寫未能保留原有 Suno 段落標籤，請重試；原有文字未變更。")
-    if req.addSunoTags and not suno_tags(lyrics):
-        raise HTTPException(status_code=502, detail="客語歌詞轉寫未能產生 Suno 段落標籤，請重試；原有文字未變更。")
+        raise HTTPException(status_code=422, detail="請先輸入新譯詩詞。")
+    try:
+        lyrics = await translate_mandarin_to_hailu(req.modernPoem)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    except RuntimeError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from None
     return {"hakkaLyrics": lyrics}
 
 

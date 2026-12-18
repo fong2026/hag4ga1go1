@@ -63,6 +63,7 @@
       <div class="status-note">將客語拼音對音稿貼入左欄，再編輯右欄結果。</div>
       ${field('海陸客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}
       ${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'可手動修改轉換結果',6)}
+      <div class="button-row"><button class="btn" id="translateRomanization" type="button">轉譯對音</button><span id="romanizationStatus" class="small-note" role="status"></span></div>
     </section>
     <section class="panel section-panel" id="section-suno" role="tabpanel">
       <div class="panel-head"><div><h2>Suno 提示詞</h2></div><span class="tag">海陸腔</span></div>
@@ -315,6 +316,19 @@
     finally { loadingButton(button, false, label); }
   });
   $('#copyToHakkaPronunciation').addEventListener('click', () => { state.hakka = $('#hakka').value; save(); showSection('pronunciation'); });
+  $('#translateRomanization').addEventListener('click', async event => {
+    const source = $('#sunoSource').value;
+    if (!source.trim()) return toast('請先輸入海陸客語拼音');
+    const button = event.currentTarget, label = '轉譯對音';
+    const status = $('#romanizationStatus'); loadingButton(button, true, label); status.textContent = '正在依域外對音表轉譯…';
+    try {
+      const result = await api('/api/pinyin-to-phonetic', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pinyin:source,dialect:'海陸',targetScheme:'table'})});
+      if ($('#sunoSource').value !== source) { status.textContent = '客語拼音已在送出後修改；原有域外對音結果未變更，請再次轉譯。'; return; }
+      state.sunoRomanization = result.phoneticLyrics; $('#sunoRomanization').value = result.phoneticLyrics; save();
+      status.textContent = result.oov?.length ? `已轉譯；未收錄音節保留原文：${result.oov.join('、')}` : '域外對音已完成，可手動編輯結果。';
+    } catch (error) { status.textContent = error.message; }
+    finally { loadingButton(button, false, label); }
+  });
   async function mountPromptBuilder() {
     try {
       const config = await api('/static/tags_config.json');

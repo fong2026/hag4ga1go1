@@ -19,7 +19,7 @@
 .studio-v2 .workflow-progress a{color:var(--green);font-weight:700;text-decoration:none;white-space:nowrap}
 .studio-v2 .workflow-progress a:hover{text-decoration:underline}
 .studio-v2 .workflow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.studio-v2 .workflow-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.studio-v2 .workflow-card{display:flex;flex-direction:column;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .studio-v2 .workflow-card h3{margin:0 0 12px}
 .studio-v2 .workflow-card>label{display:block;margin:0 0 7px;font-size:13px;font-weight:700}
 .studio-v2 .workflow-card textarea{display:block;width:100%;min-height:115px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;line-height:1.7;resize:vertical}
@@ -36,7 +36,11 @@
 .studio-v2 .work-card .detail-pre{max-height:180px;overflow:auto}
 .studio-v2 .small-note{font-size:12px;color:var(--muted);line-height:1.6}
 .studio-v2 .button-row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
-.studio-v2 .transfer-button{display:block;background:#eee7f7;color:#594776;border:1px solid #ddd0ef}
+.studio-v2 .paired-columns>.panel,.studio-v2 .paired-columns>.action-column{display:flex;flex-direction:column;min-width:0}
+.studio-v2 .column-actions{display:flex;width:100%;margin-top:auto;padding-top:14px}
+.studio-v2 .column-action-button{display:flex;align-items:center;justify-content:center;flex:1;width:100%;min-height:48px;margin:0;padding:12px 16px;border-radius:999px;font-size:15px;line-height:1.35}
+.studio-v2 .workflow-card>.column-actions{margin-top:auto}
+.studio-v2 .transfer-button{display:flex;background:#eee7f7;color:#594776;border:1px solid #ddd0ef}
 .studio-v2 .transfer-button:hover{background:#e5daf3;filter:none}
 .studio-v2 .transfer-column{min-width:0}
 .studio-v2 .transfer-column .field{margin-top:14px}

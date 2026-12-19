@@ -34,24 +34,22 @@
     <section class="panel section-panel" id="section-workflow" role="tabpanel">
       <div class="panel-head"><div><h2>古詩詞新譯</h2><p class="muted">將文言詩詞轉為可編輯的新譯詩詞。</p></div><span class="tag">逐步編修</span></div>
       <div class="workflow-grid">
-        <article class="workflow-card" id="workflow-stage-1"><h3>文言詩詞</h3><label for="wfPoem">文言詩詞原文</label><textarea id="wfPoem" rows="7" placeholder="月落烏啼霜滿天，江楓漁火對愁眠。">${esc(state.poem)}</textarea><div class="workflow-tools"><span id="wfPoemCount" class="small-note">字數：0</span><button class="btn secondary small" id="wfClearPoem" type="button">清空</button><button class="btn secondary small" id="wfSamplePoem" type="button">載入範例詩詞</button></div><div id="wfStage1Message" class="workflow-message" aria-live="polite"></div><button class="btn workflow-submit" id="wfStep1" type="button">轉譯成新詩</button></article>
-        <article class="workflow-card" id="workflow-stage-2"><h3>新譯詩詞</h3><div id="wfStep2Stale" class="workflow-stale" hidden>文言詩詞內容已更新，如需同步請重新點擊轉譯按鈕。</div><label for="wfModernPoem">新譯詩詞</label><textarea id="wfModernPoem" rows="7" placeholder="轉譯結果會顯示在這裡，也可以直接貼上或手動編修。">${esc(state.mandarin)}</textarea><div id="wfStage2Message" class="workflow-message" aria-live="polite"></div><button class="btn secondary transfer-button" id="copyToLyrics" type="button">帶到客語歌詞生成頁</button></article>
+        <article class="workflow-card" id="workflow-stage-1"><h3>文言詩詞</h3><label for="wfPoem">文言詩詞原文</label><textarea id="wfPoem" rows="7" placeholder="月落烏啼霜滿天，江楓漁火對愁眠。">${esc(state.poem)}</textarea><div class="workflow-tools"><span id="wfPoemCount" class="small-note">字數：0</span><button class="btn secondary small" id="wfClearPoem" type="button">清空</button><button class="btn secondary small" id="wfSamplePoem" type="button">載入範例詩詞</button></div><div id="wfStage1Message" class="workflow-message" aria-live="polite"></div><div class="column-actions"><button class="btn workflow-submit column-action-button" id="wfStep1" type="button">轉譯成新詩</button></div></article>
+        <article class="workflow-card" id="workflow-stage-2"><h3>新譯詩詞</h3><div id="wfStep2Stale" class="workflow-stale" hidden>文言詩詞內容已更新，如需同步請重新點擊轉譯按鈕。</div><label for="wfModernPoem">新譯詩詞</label><textarea id="wfModernPoem" rows="7" placeholder="轉譯結果會顯示在這裡，也可以直接貼上或手動編修。">${esc(state.mandarin)}</textarea><div id="wfStage2Message" class="workflow-message" aria-live="polite"></div><div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyToLyrics" type="button">帶到客語歌詞生成頁</button></div></article>
       </div>
     </section>
     <section class="panel section-panel" id="section-lyrics" role="tabpanel">
       <div class="panel-head"><div><h2>客語歌詞生成</h2><p class="muted">輸入新譯詩詞，使用 GoHakka 轉成海陸客語後仍可手動編輯。</p></div><span class="tag">海陸腔</span></div>
-      <div class="grid2">
-        <div class="panel"><h3>新譯詩詞</h3>${field('新譯詩詞','mandarin',state.mandarin,'貼上或編修新譯詩詞',8)}</div>
-        <div class="panel"><h3>客語歌詞</h3>${field('海陸客語歌詞','hakkaLyrics',state.hakka,'轉譯結果會顯示於此，也可手動修改',8)}<button class="btn secondary transfer-button" id="copyToHakkaPronunciation" type="button">帶到客語漢字標音</button></div>
+      <div class="grid2 paired-columns">
+        <div class="panel"><h3>新譯詩詞</h3>${field('新譯詩詞','mandarin',state.mandarin,'貼上或編修新譯詩詞',8)}<div class="column-actions"><button class="btn column-action-button" id="translateHakka" type="button">轉成海陸客語</button></div></div>
+        <div class="panel"><h3>客語歌詞</h3>${field('海陸客語歌詞','hakkaLyrics',state.hakka,'轉譯結果會顯示於此，也可手動修改',8)}<div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyToHakkaPronunciation" type="button">帶到客語漢字標音</button></div></div>
       </div>
       <div id="hakkaTranslationStatus" class="small-note" role="status"></div>
-      <div class="button-row"><button class="btn" id="translateHakka" type="button">轉成海陸客語</button></div>
     </section>
     <section class="panel section-panel" id="section-pronunciation" role="tabpanel">
       <div class="panel-head"><div><h2>客語漢字標音</h2><p class="muted">可手動編輯海陸客語漢字及客語拼音。</p></div><span class="tag">人工校訂</span></div>
       <div class="status-note">未收錄字不轉譯，拼音欄保留原漢字。</div>
-      <div class="grid2">${field('海陸客語漢字（可編輯）','hakka',state.hakka,'手動輸入或編修經確認的海陸客語歌詞',7)}<div class="transfer-column">${field('海陸客語拼音（可編輯）','pinyin',state.pinyin,'由提供的字表標注後可手動修訂',7)}<button class="btn secondary transfer-button" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div></div>
-      <div class="button-row"><button class="btn" id="autoAnnotate" type="button">標注客語拼音</button></div>
+      <div class="grid2 paired-columns"><div class="action-column">${field('海陸客語漢字（可編輯）','hakka',state.hakka,'手動輸入或編修經確認的海陸客語歌詞',7)}<div class="column-actions"><button class="btn column-action-button" id="autoAnnotate" type="button">標注客語拼音</button></div></div><div class="action-column">${field('海陸客語拼音（可編輯）','pinyin',state.pinyin,'由提供的字表標注後可手動修訂',7)}<div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div></div></div>
       <div id="pronunciationStatus" aria-live="polite"></div>
       <div class="status-note">使用 Gohakka Pro 海陸腔語音服務；單次最多 300 字。按下朗讀才會將客語漢字送至服務，拼音不送出。</div>
       <div class="button-row"><button class="btn ghost" id="readHakka" type="button">🔊 朗讀客語漢字</button><audio id="hakkaAudio" controls hidden></audio></div>
@@ -61,8 +59,7 @@
     <section class="panel section-panel" id="section-romanization" role="tabpanel">
       <div class="panel-head"><div><h2>C　域外對音</h2><p class="muted">整理送入 Suno 的客語拼音對音稿。</p></div><span class="tag">海陸腔</span></div>
       <div class="status-note">將客語拼音對音稿貼入左欄，再編輯右欄結果。</div>
-      <div class="grid2 romanization-fields">${field('海陸客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'可手動修改轉換結果',6)}</div>
-      <div class="button-row"><button class="btn" id="translateRomanization" type="button">轉譯對音</button><span id="romanizationStatus" class="small-note" role="status"></span></div>
+      <div class="grid2 romanization-fields paired-columns"><div class="action-column">${field('海陸客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}</div><div class="action-column">${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'可手動修改轉換結果',6)}<div class="column-actions"><button class="btn column-action-button" id="translateRomanization" type="button">轉譯對音</button></div><span id="romanizationStatus" class="small-note" role="status"></span></div></div>
     </section>
     <section class="panel section-panel" id="section-suno" role="tabpanel">
       <div class="panel-head"><div><h2>Suno 提示詞</h2></div><span class="tag">海陸腔</span></div>

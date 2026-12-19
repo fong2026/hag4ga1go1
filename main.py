@@ -167,15 +167,21 @@ def pinyin_to_viet(req: TextRequest) -> dict:
 async def translate_poem(req: PoemTranslationRequest) -> dict:
     if not req.poem.strip():
         raise HTTPException(status_code=422, detail="請先輸入古詩詞內容。")
-    system_instruction = (
-        "你是一位熟悉古典詩詞、具有成熟文學修養的現代詩人。請以詩人的筆法，將文言古詩詞重新創作為繁體中文現代詩。"
-        "這是文學譯寫，不是逐字翻譯、白話註解或散文改寫。"
-        "要求：1. 忠於原詩核心意象與情感，不添加重要情節。"
-        "2. 寫成短而凝鍊的現代詩，不作白話解說或散文鋪陳；每行簡潔，整首篇幅不長於原詩。"
-        "3. 至少安排一組自然的句尾同韻或近韻，讓兩行以上押韻；不可為押韻扭曲原意或硬湊用詞。"
-        "4. 使用繁體中文，適當分行與留白；只輸出詩正文，不加標題、註解或說明。"
+    prose_instruction = (
+        "你是古典詩詞的白話譯者。先把輸入的文言詩詞完整譯寫成清楚、忠實的繁體中文白話散文，作為後續新詩創作的底稿。"
+        "逐一保留詩中的人物、景物、動作、時序、意象關係與情感轉折，不可只摘錄關鍵詞或先行濃縮成摘要。"
+        "不添加原詩沒有的重要情節。只輸出完整散文，不押韻、不分行寫詩，也不加標題或註解。"
     )
-    return {"modernPoem": await generate_text(system_instruction, req.poem, temperature=0.7)}
+    prose_draft = await generate_text(prose_instruction, req.poem, temperature=0.3)
+    poem_instruction = (
+        "你是一位有成熟文學修養的現代詩人。以下輸入是已完整譯寫的白話散文；請以這段散文為唯一底稿，提煉成繁體中文現代詩。"
+        "不要回頭把原古詩濃縮成摘要，也不要逐句改寫散文；先讀懂散文完整的意象、情境與情感發展，再用詩的語言重新組織。"
+        "保留足以呈現原意的主要意象與情感脈絡，寫得精鍊但不可因求短而刪成只剩幾個景物。"
+        "安排至少一組自然的句尾同韻或近韻，讓兩行以上押韻；押韻不可扭曲語意或硬湊用詞。"
+        "使用有內涵、含蓄而具畫面感的現代詩語，適當分行與留白。只輸出詩正文，不加標題、註解或創作說明。"
+    )
+    modern_poem = await generate_text(poem_instruction, prose_draft, temperature=0.75)
+    return {"modernPoem": modern_poem}
 
 
 @app.post("/api/translate-to-hakka")

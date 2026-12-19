@@ -8,7 +8,7 @@ import httpx
 from fastapi import HTTPException
 
 logger = logging.getLogger("hakka-studio.gemini")
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
 ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 
 

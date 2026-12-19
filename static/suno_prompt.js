@@ -115,7 +115,17 @@
           <button class="btn ghost" type="button" data-rating="natural">👍 咬字自然</button>
           <button class="btn ghost" type="button" data-rating="stumbles">👎 容易倒字</button>
         </div>
-        <div class="field"><label for="lyricsTemplate">歌詞結構範本</label><textarea id="lyricsTemplate" rows="14" spellcheck="false"></textarea><div class="button-row"><button class="btn secondary" id="copyLyricsTemplate" type="button">複製歌詞範本</button></div></div>`;
+        <section class="lyrics-template-layout" aria-label="歌詞結構範本與填寫指南">
+          <div class="field lyrics-template-editor"><label for="lyricsTemplate">歌詞結構範本</label><textarea id="lyricsTemplate" rows="14" spellcheck="false"></textarea><div class="button-row"><button class="btn secondary" id="copyLyricsTemplate" type="button">複製歌詞範本</button></div></div>
+          <aside class="lyrics-structure-guide"><h3>結構標籤與填寫指南</h3><p class="guide-intro"><strong>建議材料：</strong>歌詞主題、場景、人物、心境、情節轉折、核心情感，以及間奏樂器提示。</p>
+            <div class="guide-item"><strong>[Verse 1]｜主歌 1</strong><p>說故事、鋪陳背景與情境；填入場景、時間、人物心境或故事開端。通常 4～8 句。</p></div>
+            <div class="guide-item"><strong>[Pre-Chorus]｜導歌／預副歌</strong><p>承接主歌並推高情緒；填入語氣轉折、漸強情緒或即將爆發的心理準備。通常 2～4 句。</p></div>
+            <div class="guide-item"><strong>[Chorus]｜副歌</strong><p>全曲高潮與記憶點；放入核心主題、直接情感與容易重複的 Hook。通常 4～8 句。</p></div>
+            <div class="guide-item"><strong>[Verse 2]｜主歌 2</strong><p>推進情節、加深衝突或換角度描寫；句數與字數盡量接近主歌 1。</p></div>
+            <div class="guide-item"><strong>[Instrumental Break]｜間奏</strong><p>此段不填歌詞；可留白，或註明樂器，例如 [Instrumental Break - Soft Piano]。</p></div>
+            <div class="guide-item"><strong>[Outro]｜尾奏</strong><p>讓情緒沉澱並收尾；可輕聲重複副歌句、使用感嘆詞，或加上 [Fade Out]／[End]。</p></div>
+          </aside>
+        </section>`;
 
       this.container.querySelectorAll('[data-tag-id]').forEach(button => button.addEventListener('click', () => this.toggle(button.dataset.tagId)));
       this.container.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => this.applyPreset(button.dataset.preset)));

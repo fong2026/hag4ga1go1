@@ -59,12 +59,13 @@
     <section class="panel section-panel" id="section-romanization" role="tabpanel">
       <div class="panel-head"><div><h2>C　域外對音</h2><p class="muted">整理送入 Suno 的客語拼音對音稿。</p></div><span class="tag">海陸腔</span></div>
       <div class="status-note">將客語拼音對音稿貼入左欄，再編輯右欄結果。</div>
-      <div class="grid2 romanization-fields paired-columns"><div class="action-column">${field('海陸客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}</div><div class="action-column">${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'可手動修改轉換結果',6)}<div class="column-actions"><button class="btn column-action-button" id="translateRomanization" type="button">轉譯對音</button></div><span id="romanizationStatus" class="small-note" role="status"></span></div></div>
+      <div class="grid2 romanization-fields paired-columns"><div class="action-column">${field('海陸客語拼音','sunoSource','', '可從客語字音區帶入或手動貼上',6)}<div class="column-actions"><button class="btn column-action-button" id="translateRomanization" type="button">轉譯對音</button></div></div><div class="action-column">${field('域外對音結果（可編輯）','sunoRomanization',state.sunoRomanization,'可手動修改轉換結果',6)}<div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyRomanizationToSunoLyrics" type="button">對音帶到 Suno歌詞</button></div></div></div>
+      <div id="romanizationStatus" class="small-note" role="status"></div>
     </section>
     <section class="panel section-panel" id="section-suno" role="tabpanel">
       <div class="panel-head"><div><h2>Suno 提示詞</h2></div><span class="tag">海陸腔</span></div>
       <div id="promptBuilder"><div class="empty">載入客語曲風標籤…</div></div>
-      <div class="field"><label for="sunoLyrics">Suno 歌詞（可編輯）</label><textarea id="sunoLyrics" rows="12" placeholder="可將階段 5 域外對音帶入此處，再自行編修。">${esc(state.sunoLyrics)}</textarea></div>
+      <div class="field"><label for="sunoLyrics">Suno 歌詞（可編輯）</label><textarea id="sunoLyrics" rows="12" placeholder="可由域外對音頁帶入，再自行編修。">${esc(state.sunoLyrics)}</textarea></div>
       <div class="button-row"><a class="btn secondary" href="https://suno.com/discover" target="_blank" rel="noopener noreferrer">前往 Suno</a></div>
     </section>
     <section class="panel section-panel" id="section-collection" role="tabpanel">
@@ -324,6 +325,11 @@
       status.textContent = result.oov?.length ? `已轉譯；未收錄音節保留原文：${result.oov.join('、')}` : '域外對音已完成，可手動編輯結果。';
     } catch (error) { status.textContent = error.message; }
     finally { loadingButton(button, false, label); }
+  });
+  $('#copyRomanizationToSunoLyrics').addEventListener('click', () => {
+    state.sunoLyrics = $('#sunoRomanization').value;
+    $('#sunoLyrics').value = state.sunoLyrics;
+    save(); showSection('suno'); toast('已帶入 Suno 歌詞，可再自行編修');
   });
   async function mountPromptBuilder() {
     try {

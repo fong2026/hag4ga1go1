@@ -2,6 +2,9 @@
 .topbar .brand span{font:500 10px 'Noto Sans TC',sans-serif;letter-spacing:.06em}
 .topbar nav{flex-wrap:wrap}
 .studio-v2 .hero{align-items:center;margin-bottom:22px}
+.studio-v2 .hero-main{display:flex;align-items:center;gap:18px;min-width:0}
+.studio-v2 .hero-main>div{min-width:0}
+.studio-v2 .hero-logo{display:block;flex:0 0 160px;width:160px;height:160px;object-fit:contain}
 .studio-v2 .hero h1{font-size:clamp(28px,4vw,42px)}
 .studio-v2 .nav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
 .studio-v2 .nav-grid button{border:1px solid var(--line);background:var(--card);padding:14px;border-radius:14px;color:var(--ink);text-align:left}
@@ -72,4 +75,4 @@
 .studio-v2 .guide-item:last-child{border-bottom:0;padding-bottom:0}
 .studio-v2 .guide-item strong{color:var(--green)}
 @media(max-width:1024px){.topbar{height:auto;min-height:70px;flex-wrap:wrap;padding:12px max(3vw,18px);gap:7px}.topbar nav{order:3;flex-basis:100%}.topbar .accent{margin-left:auto}}
-@media(max-width:760px){.studio-v2 .nav-grid{grid-template-columns:repeat(2,1fr)}.studio-v2 .workflow-grid{grid-template-columns:1fr}.studio-v2 .workflow-progress{align-items:stretch;flex-direction:column;gap:4px}.studio-v2 .workflow-progress span{display:none}.studio-v2 .workflow-progress a:after{content:'　↓';font-weight:400;color:var(--muted)}.studio-v2 .workflow-progress a:last-of-type:after{content:''}.studio-v2 .romanization-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.studio-v2 .lyrics-template-layout{grid-template-columns:1fr}.studio-v2 .lyrics-template-editor textarea{min-height:560px}.topbar nav{order:3;flex-basis:100%}}
+@media(max-width:760px){.studio-v2 .nav-grid{grid-template-columns:repeat(2,1fr)}.studio-v2 .workflow-grid{grid-template-columns:1fr}.studio-v2 .workflow-progress{align-items:stretch;flex-direction:column;gap:4px}.studio-v2 .workflow-progress span{display:none}.studio-v2 .workflow-progress a:after{content:'　↓';font-weight:400;color:var(--muted)}.studio-v2 .workflow-progress a:last-of-type:after{content:''}.studio-v2 .romanization-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.studio-v2 .lyrics-template-layout{grid-template-columns:1fr}.studio-v2 .lyrics-template-editor textarea{min-height:560px}.studio-v2 .hero-main{gap:12px}.studio-v2 .hero-logo{flex-basis:72px;width:72px;height:72px}.topbar nav{order:3;flex-basis:100%}}

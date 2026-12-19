@@ -30,7 +30,7 @@
 
   root.classList.add('studio-v2');
   root.innerHTML = `
-    <div class="hero"><div><div class="eyebrow">HAKKA SONGWRITING · HAILU</div><h1>客韻新唱</h1><p>從華語草稿、海陸客語字音到 Suno 提示詞，逐步整理你的創作。</p></div><span class="tag">海陸腔</span></div>
+    <div class="hero"><div class="hero-main"><img class="hero-logo" src="/static/hakka-melody-logo.png" alt="客韻新唱標誌"><div><div class="eyebrow">HAKKA SONGWRITING · HAILU</div><h1>客韻新唱</h1><p>從華語草稿、海陸客語字音到 Suno 提示詞，逐步整理你的創作。</p></div></div><span class="tag">海陸腔</span></div>
     <section class="panel section-panel" id="section-workflow" role="tabpanel">
       <div class="panel-head"><div><h2>古詩詞新譯</h2><p class="muted">將文言詩詞轉為可編輯的新譯詩詞。</p></div><span class="tag">逐步編修</span></div>
       <div class="workflow-grid">

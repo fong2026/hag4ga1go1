@@ -115,14 +115,13 @@
         <div class="prompt-presets"><strong>經典客家靈感範本</strong><div class="button-row">${presetButtons}</div></div>
         ${categories}
         <div id="promptWarnings" aria-live="polite"></div>
-        <div class="field"><label for="sunoPrompt">Suno Style Prompt</label><textarea id="sunoPrompt" rows="3" maxlength="200" spellcheck="false"></textarea><div class="prompt-meter" id="promptMeter" aria-live="polite"></div></div>
+        <div class="field"><label for="sunoPrompt">Suno Style Prompt</label><textarea id="sunoPrompt" rows="3" maxlength="200" spellcheck="false"></textarea><div class="prompt-meter" id="promptMeter" aria-live="polite"></div><div class="field-tools"><button class="btn utility-button" type="button" data-clear="sunoPrompt">清空</button><button class="btn utility-button" id="copySunoPrompt" type="button" data-copy="sunoPrompt">複製</button><button class="btn utility-button" type="button" data-paste="sunoPrompt">貼上</button></div></div>
         <div class="button-row prompt-actions">
-          <button class="btn" id="copySunoPrompt" type="button">複製 Style Prompt</button>
           <button class="btn ghost" type="button" data-rating="natural">👍 咬字自然</button>
           <button class="btn ghost" type="button" data-rating="stumbles">👎 容易倒字</button>
         </div>
         <section class="lyrics-template-layout" aria-label="歌詞結構範本與填寫指南">
-          <div class="field lyrics-template-editor"><label for="lyricsTemplate">歌詞結構範本</label><textarea id="lyricsTemplate" rows="14" spellcheck="false"></textarea><div class="button-row"><button class="btn secondary" id="copyLyricsTemplate" type="button">複製歌詞範本</button></div></div>
+          <div class="field lyrics-template-editor"><label for="lyricsTemplate">歌詞結構範本</label><textarea id="lyricsTemplate" rows="14" spellcheck="false"></textarea><div class="field-tools"><button class="btn utility-button" type="button" data-clear="lyricsTemplate">清空</button><button class="btn utility-button" id="copyLyricsTemplate" type="button" data-copy="lyricsTemplate">複製</button><button class="btn utility-button" type="button" data-paste="lyricsTemplate">貼上</button></div></div>
           <aside class="lyrics-structure-guide"><h3>結構標籤與填寫指南</h3><p class="guide-intro"><strong>建議材料：</strong>歌詞主題、場景、人物、心境、情節轉折、核心情感，以及間奏樂器提示。</p>
             <div class="guide-item"><strong>[Verse 1]｜主歌 1</strong><p>說故事、鋪陳背景與情境；填入場景、時間、人物心境或故事開端。通常 4～8 句。</p></div>
             <div class="guide-item"><strong>[Pre-Chorus]｜導歌／預副歌</strong><p>承接主歌並推高情緒；填入語氣轉折、漸強情緒或即將爆發的心理準備。通常 2～4 句。</p></div>
@@ -140,8 +139,6 @@
         this.updateMeter(event.target.value);
         this.onChange({prompt:event.target.value, lyricsTemplate:this.lyricsTemplate(), tagIds:[...this.selectedTagIds], dialectId:this.selectedDialectId, tags:this.selectedTags()});
       });
-      this.container.querySelector('#copySunoPrompt').addEventListener('click', () => this.copy(this.container.querySelector('#sunoPrompt').value));
-      this.container.querySelector('#copyLyricsTemplate').addEventListener('click', () => this.copy(this.container.querySelector('#lyricsTemplate').value));
       this.container.querySelectorAll('[data-rating]').forEach(button => button.addEventListener('click', () => this.saveFeedback(button.dataset.rating)));
     }
 

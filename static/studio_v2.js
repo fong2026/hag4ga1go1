@@ -26,7 +26,7 @@
     el.textContent = message; el.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2300);
   };
-  const field = (label, id, value, placeholder, rows = 5) => `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" rows="${rows}" placeholder="${esc(placeholder)}">${esc(value)}</textarea><div class="field-tools"><button class="btn secondary" type="button" data-copy="${id}">複製</button><button class="btn secondary" type="button" data-paste="${id}">貼上</button><button class="btn secondary" type="button" data-play="${id}">播放</button></div></div>`;
+  const field = (label, id, value, placeholder, rows = 5, withPlay = false) => `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" rows="${rows}" placeholder="${esc(placeholder)}">${esc(value)}</textarea><div class="field-tools"><button class="btn utility-button" type="button" data-clear="${id}">清空</button><button class="btn utility-button" type="button" data-copy="${id}">複製</button><button class="btn utility-button" type="button" data-paste="${id}">貼上</button>${withPlay?`<button class="btn utility-button" type="button" data-play="${id}">播放</button>`:''}</div></div>`;
 
   root.classList.add('studio-v2');
   root.innerHTML = `
@@ -34,8 +34,8 @@
     <section class="panel section-panel" id="section-workflow" role="tabpanel">
       <div class="panel-head"><div><h2>古詩詞新譯</h2><p class="muted">將文言詩詞轉為可編輯的新譯詩詞。</p></div><span class="tag">逐步編修</span></div>
       <div class="workflow-grid">
-        <article class="workflow-card" id="workflow-stage-1"><h3>文言詩詞</h3><label for="wfPoem">文言詩詞原文</label><textarea id="wfPoem" rows="7" placeholder="月落烏啼霜滿天，江楓漁火對愁眠。">${esc(state.poem)}</textarea><div class="workflow-tools"><span id="wfPoemCount" class="small-note">字數：0</span><button class="btn secondary small" id="wfClearPoem" type="button">清空</button><button class="btn secondary small" id="wfSamplePoem" type="button">載入範例詩詞</button></div><div id="wfStage1Message" class="workflow-message" aria-live="polite"></div><div class="column-actions"><button class="btn workflow-submit column-action-button" id="wfStep1" type="button">轉譯成新詩</button></div></article>
-        <article class="workflow-card" id="workflow-stage-2"><h3>新譯詩詞</h3><div id="wfStep2Stale" class="workflow-stale" hidden>文言詩詞內容已更新，如需同步請重新點擊轉譯按鈕。</div><label for="wfModernPoem">新譯詩詞</label><textarea id="wfModernPoem" rows="7" placeholder="轉譯結果會顯示在這裡，也可以直接貼上或手動編修。">${esc(state.mandarin)}</textarea><div id="wfStage2Message" class="workflow-message" aria-live="polite"></div><div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyToLyrics" type="button">帶到客語歌詞生成頁</button></div></article>
+        <article class="workflow-card" id="workflow-stage-1"><h3>文言詩詞</h3><label for="wfPoem">文言詩詞原文</label><textarea id="wfPoem" rows="7" placeholder="月落烏啼霜滿天，江楓漁火對愁眠。">${esc(state.poem)}</textarea><div class="field-tools"><button class="btn utility-button" id="wfClearPoem" data-clear="wfPoem" type="button">清空</button><button class="btn utility-button" type="button" data-copy="wfPoem">複製</button><button class="btn utility-button" type="button" data-paste="wfPoem">貼上</button></div><div class="workflow-tools"><span id="wfPoemCount" class="small-note">字數：0</span><button class="btn secondary small" id="wfSamplePoem" type="button">載入範例詩詞</button></div><div id="wfStage1Message" class="workflow-message" aria-live="polite"></div><div class="column-actions"><button class="btn workflow-submit column-action-button" id="wfStep1" type="button">轉譯成新詩</button></div></article>
+        <article class="workflow-card" id="workflow-stage-2"><h3>新譯詩詞</h3><div id="wfStep2Stale" class="workflow-stale" hidden>文言詩詞內容已更新，如需同步請重新點擊轉譯按鈕。</div><label for="wfModernPoem">新譯詩詞</label><textarea id="wfModernPoem" rows="7" placeholder="轉譯結果會顯示在這裡，也可以直接貼上或手動編修。">${esc(state.mandarin)}</textarea><div class="field-tools"><button class="btn utility-button" type="button" data-clear="wfModernPoem">清空</button><button class="btn utility-button" type="button" data-copy="wfModernPoem">複製</button><button class="btn utility-button" type="button" data-paste="wfModernPoem">貼上</button></div><div id="wfStage2Message" class="workflow-message" aria-live="polite"></div><div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyToLyrics" type="button">帶到客語歌詞生成頁</button></div></article>
       </div>
     </section>
     <section class="panel section-panel" id="section-lyrics" role="tabpanel">
@@ -49,12 +49,12 @@
     <section class="panel section-panel" id="section-pronunciation" role="tabpanel">
       <div class="panel-head"><div><h2>客語漢字標音</h2><p class="muted">可手動編輯海陸客語漢字及客語拼音。</p></div><span class="tag">人工校訂</span></div>
       <div class="status-note">未收錄字不轉譯，拼音欄保留原漢字。</div>
-      <div class="grid2 paired-columns"><div class="action-column">${field('海陸客語漢字（可編輯）','hakka',state.hakka,'手動輸入或編修經確認的海陸客語歌詞',7)}<div class="column-actions"><button class="btn column-action-button" id="autoAnnotate" type="button">標注客語拼音</button></div></div><div class="action-column">${field('海陸客語拼音（可編輯）','pinyin',state.pinyin,'由提供的字表標注後可手動修訂',7)}<div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div></div></div>
+      <div class="grid2 paired-columns"><div class="action-column">${field('海陸客語漢字（可編輯）','hakka',state.hakka,'手動輸入或編修經確認的海陸客語歌詞',7,true)}<div class="column-actions"><button class="btn column-action-button" id="autoAnnotate" type="button">標注客語拼音</button></div></div><div class="action-column">${field('海陸客語拼音（可編輯）','pinyin',state.pinyin,'由提供的字表標注後可手動修訂',7,true)}<div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div></div></div>
       <div id="pronunciationStatus" aria-live="polite"></div>
       <div class="status-note">使用 Gohakka Pro 海陸腔語音服務；單次最多 300 字。按下朗讀才會將客語漢字送至服務，拼音不送出。</div>
-      <div class="button-row"><button class="btn ghost" id="readHakka" type="button">🔊 朗讀客語漢字</button><audio id="hakkaAudio" controls hidden></audio></div>
+      <div class="button-row"><button class="btn utility-button" id="readHakka" type="button">🔊 朗讀客語漢字</button><audio id="hakkaAudio" controls hidden></audio></div>
       <div id="speechStatus" class="small-note" aria-live="polite"></div>
-      ${field('雙字幕（每句最多 12 字一組）','dualSubtitle',state.dualSubtitle || '','依客語漢字與拼音產生；每組漢字下方顯示對應拼音',8)}
+      ${field('雙字幕（每句最多 12 字一組）','dualSubtitle',state.dualSubtitle || '','依客語漢字與拼音產生；每組漢字下方顯示對應拼音',8,true)}
     </section>
     <section class="panel section-panel" id="section-romanization" role="tabpanel">
       <div class="panel-head"><div><h2>C　域外對音</h2><p class="muted">整理送入 Suno 的客語拼音對音稿。</p></div><span class="tag">海陸腔</span></div>
@@ -65,7 +65,7 @@
     <section class="panel section-panel" id="section-suno" role="tabpanel">
       <div class="panel-head"><div><h2>Suno 提示詞</h2></div><span class="tag">海陸腔</span></div>
       <div id="promptBuilder"><div class="empty">載入客語曲風標籤…</div></div>
-      <div class="field"><label for="sunoLyrics">Suno 歌詞（可編輯）</label><textarea id="sunoLyrics" rows="12" placeholder="可由域外對音頁帶入，再自行編修。">${esc(state.sunoLyrics)}</textarea></div>
+      <div class="field"><label for="sunoLyrics">Suno 歌詞（可編輯）</label><textarea id="sunoLyrics" rows="12" placeholder="可由域外對音頁帶入，再自行編修。">${esc(state.sunoLyrics)}</textarea><div class="field-tools"><button class="btn utility-button" type="button" data-clear="sunoLyrics">清空</button><button class="btn utility-button" type="button" data-copy="sunoLyrics">複製</button><button class="btn utility-button" type="button" data-paste="sunoLyrics">貼上</button></div></div>
       <div class="button-row"><a class="btn secondary" href="https://suno.com/discover" target="_blank" rel="noopener noreferrer">前往 Suno</a></div>
     </section>
     <section class="panel section-panel" id="section-collection" role="tabpanel">
@@ -136,7 +136,6 @@
   }
   $('#wfPoemCount').textContent = `字數：${[...$('#wfPoem').value].length}`;
   $('#wfPoem').addEventListener('input', () => { $('#wfPoemCount').textContent = `字數：${[...$('#wfPoem').value].length}`; });
-  $('#wfClearPoem').addEventListener('click', () => { $('#wfPoem').value=''; $('#wfPoem').dispatchEvent(new Event('input',{bubbles:true})); showWorkflowMessage(1,'古詩詞已清空。'); });
   $('#wfSamplePoem').addEventListener('click', () => { $('#wfPoem').value='月落烏啼霜滿天，江楓漁火對愁眠。\n姑蘇城外寒山寺，夜半鐘聲到客船。'; $('#wfPoem').dispatchEvent(new Event('input',{bubbles:true})); showWorkflowMessage(1,'已載入《楓橋夜泊》範例。'); });
   const step1Label='轉譯成新詩';
   $('#wfStep1').addEventListener('click', async () => {
@@ -202,14 +201,25 @@
     save();
   }
   ['hakka','pinyin'].forEach(id => $('#'+id).addEventListener('input', () => renderDualSubtitles()));
-  $$('[data-copy]').forEach(button => button.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('#'+button.dataset.copy).value); toast('已複製'); }
-    catch { toast('無法存取剪貼簿，請檢查瀏覽器權限'); }
-  }));
-  $$('[data-paste]').forEach(button => button.addEventListener('click', async () => {
-    try { const el=$('#'+button.dataset.paste); el.value=await navigator.clipboard.readText(); el.dispatchEvent(new Event('input',{bubbles:true})); toast('已貼上'); }
+  document.addEventListener('click', async event => {
+    const button = event.target.closest?.('[data-clear],[data-copy],[data-paste]');
+    if (!button) return;
+    const action = button.dataset.clear ? 'clear' : button.dataset.copy ? 'copy' : 'paste';
+    const id = button.dataset[action], target = $('#'+id);
+    if (!target) return;
+    if (action === 'clear') {
+      target.value = ''; target.dispatchEvent(new Event('input',{bubbles:true}));
+      if (id === 'wfPoem') showWorkflowMessage(1,'古詩詞已清空。');
+      toast('已清空'); return;
+    }
+    if (action === 'copy') {
+      try { await navigator.clipboard.writeText(target.value); toast('已複製'); }
+      catch { toast('無法存取剪貼簿，請檢查瀏覽器權限'); }
+      return;
+    }
+    try { target.value=await navigator.clipboard.readText(); target.dispatchEvent(new Event('input',{bubbles:true})); toast('已貼上'); }
     catch { toast('無法讀取剪貼簿，請檢查瀏覽器權限'); }
-  }));
+  });
   $$('[data-play]').forEach(button => button.addEventListener('click', async () => {
     const id=button.dataset.play;
     const input_type=['hakka','hakkaLyrics'].includes(id)?'hanzi':['pinyin','sunoSource','sunoRomanization'].includes(id)?'pinyin':'zh-TW';

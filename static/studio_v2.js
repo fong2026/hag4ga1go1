@@ -26,7 +26,8 @@
     el.textContent = message; el.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2300);
   };
-  const field = (label, id, value, placeholder, rows = 5, withPlay = false, showLabel = true) => `<div class="field">${showLabel?`<label for="${id}">${label}</label>`:''}<textarea id="${id}" aria-label="${esc(label)}" rows="${rows}" placeholder="${esc(placeholder)}">${esc(value)}</textarea><div class="field-tools"><button class="btn utility-button" type="button" data-clear="${id}">清空</button><button class="btn utility-button" type="button" data-copy="${id}">複製</button><button class="btn utility-button" type="button" data-paste="${id}">貼上</button>${withPlay?`<button class="btn utility-button" type="button" data-play="${id}">播放</button>`:''}</div></div>`;
+  const pronunciationPlaybackFields = new Set(['hakka', 'pinyin', 'dualSubtitle']);
+  const field = (label, id, value, placeholder, rows = 5, withPlay = false, showLabel = true) => `<div class="field">${showLabel?`<label for="${id}">${label}</label>`:''}<textarea id="${id}" aria-label="${esc(label)}" rows="${rows}" placeholder="${esc(placeholder)}">${esc(value)}</textarea><div class="field-tools"><button class="btn utility-button" type="button" data-clear="${id}">清空</button><button class="btn utility-button" type="button" data-copy="${id}">複製</button><button class="btn utility-button" type="button" data-paste="${id}">貼上</button>${withPlay && pronunciationPlaybackFields.has(id)?`<button class="btn utility-button" type="button" data-play="${id}">播放</button>`:''}</div></div>`;
 
   root.classList.add('studio-v2');
   root.innerHTML = `

@@ -63,25 +63,25 @@
 
     lyricsTemplate() {
       const catchy = this.selectedTags().some(tag => tag.isStructureBoost);
-      const chorus = catchy ? '[Chorus - Catchy Anthemic Hook]' : '[Chorus]';
+      const chorus = catchy ? '[Chorus - Catchy Anthemic Hook, about 30–35 sec]' : '[Chorus - about 30–35 sec]';
       const instrumentIds = new Set(['trad_instruments', 'mod_instruments']);
       const instruments = this.selectedTags().filter(tag => instrumentIds.has(tag.categoryId) && !tag.isStructureBoost);
       const instrumentLabel = instruments.map(tag => tag.soloLabel || tag.en).filter(Boolean).join(' + ');
-      const breakTag = instrumentLabel ? `[Instrumental Break - ${instrumentLabel}]` : '[Instrumental Break]';
+      const breakTag = instrumentLabel ? `[Instrumental Break - ${instrumentLabel}, about 10–15 sec]` : '[Instrumental Break - about 10–15 sec]';
       return [
         '[Target Duration: about 3:00–3:30]',
         '[Intro - short instrumental, about 5–10 seconds]',
         '',
-        '[Verse 1]',
+        '[Verse 1 - about 30–35 sec]',
         '',
         '',
-        '[Pre-Chorus]',
+        '[Pre-Chorus - about 15–20 sec]',
         '',
         '',
         chorus,
         '',
         '',
-        '[Verse 2]',
+        '[Verse 2 - about 30–35 sec]',
         '',
         '',
         breakTag,
@@ -90,7 +90,7 @@
         chorus,
         '',
         '',
-        '[Outro]',
+        '[Outro - about 15–20 sec]',
         '[Fade Out]',
         ''
       ].join('\n');
@@ -126,7 +126,8 @@
         </div>
         <section class="lyrics-template-layout" aria-label="歌詞結構範本與填寫指南">
           <div class="field lyrics-template-editor"><label for="lyricsTemplate">歌詞結構範本</label><textarea id="lyricsTemplate" rows="14" spellcheck="false"></textarea><div class="field-tools"><button class="btn utility-button" type="button" data-clear="lyricsTemplate">清空</button><button class="btn utility-button" id="copyLyricsTemplate" type="button" data-copy="lyricsTemplate">複製</button><button class="btn utility-button" type="button" data-paste="lyricsTemplate">貼上</button></div></div>
-          <aside class="lyrics-structure-guide"><h3>結構標籤與填寫指南</h3><p class="guide-intro"><strong>時間提示：</strong>可先以全曲約 3:00～3:30、前奏約 5～10 秒作為編曲參考；這是估算提示，實際長度會因 Suno 生成結果而異，也可在 Suno 的 Duration 設定調整。</p><p class="guide-intro"><strong>建議材料：</strong>歌詞主題、場景、人物、心境、情節轉折、核心情感，以及間奏樂器提示。</p>
+          <aside class="lyrics-structure-guide"><h3>結構標籤與填寫指南</h3><p class="guide-intro"><strong>時間提示：</strong>以全曲約 3:00～3:30 為參考：前奏 5～10 秒、主歌各 30～35 秒、導歌 15～20 秒、副歌各 30～35 秒、間奏 10～15 秒、尾奏 15～20 秒。這些是估算範圍，實際長度會因速度、歌詞量及 Suno 生成結果而異；可在 Suno 的 Duration 設定調整全曲長度。</p><p class="guide-intro"><strong>建議材料：</strong>歌詞主題、場景、人物、心境、情節轉折、核心情感，以及間奏樂器提示。</p>
+            <div class="guide-item"><strong>[Intro]｜前奏</strong><p>建議 5～10 秒，以純樂器建立氣氛；需要人聲時再調整範本標籤。</p></div>
             <div class="guide-item"><strong>[Verse 1]｜主歌 1</strong><p>說故事、鋪陳背景與情境；填入場景、時間、人物心境或故事開端。通常 4～8 句。</p></div>
             <div class="guide-item"><strong>[Pre-Chorus]｜導歌／預副歌</strong><p>承接主歌並推高情緒；填入語氣轉折、漸強情緒或即將爆發的心理準備。通常 2～4 句。</p></div>
             <div class="guide-item"><strong>[Chorus]｜副歌</strong><p>全曲高潮與記憶點；放入核心主題、直接情感與容易重複的 Hook。通常 4～8 句。</p></div>

@@ -9,11 +9,13 @@
     hakka: '', pinyin: '',
     styleZh: '', sunoPrompt: '', sunoRomanization: '', styleTagIds: [], dialectId: 'hailu',
     creator: '', title: '', dualSubtitle: '', sunoLyrics: '',
+    dualLineLength: 12,
     workflowDialect: '海陸', workflowAddSunoTags: false, workflowTargetScheme: 'table',
   };
   let state;
   try { state = {...defaults, ...JSON.parse(localStorage.getItem(key) || '{}')}; }
   catch { state = {...defaults}; }
+  state.dualLineLength = Math.max(6, Math.min(18, Number.parseInt(state.dualLineLength, 10) || 12));
   if (state.section === 'song') state.section = 'suno';
   const requestedSection = location.hash.slice(1);
   if (requestedSection) state.section = requestedSection === 'song' ? 'suno' : requestedSection;
@@ -53,9 +55,9 @@
       <div class="grid2 paired-columns"><div class="action-column">${field('海陸客語漢字（可編輯）','hakka',state.hakka,'手動輸入或編修經確認的海陸客語歌詞',7,true)}<div class="column-actions"><button class="btn column-action-button" id="autoAnnotate" type="button">標注客語拼音</button></div></div><div class="action-column">${field('海陸客語拼音（可編輯）','pinyin',state.pinyin,'由提供的字表標注後可手動修訂',7,true)}<div class="column-actions"><button class="btn secondary transfer-button column-action-button" id="copyToRomanization" type="button">將拼音帶到域外對音</button></div></div></div>
       <div id="pronunciationStatus" aria-live="polite"></div>
       <div class="status-note">使用 Gohakka Pro 海陸腔語音服務；單次最多 300 字。按下朗讀才會將客語漢字送至服務，拼音不送出。</div>
-      <div class="button-row"><button class="btn utility-button" id="readHakka" type="button">🔊 朗讀客語漢字</button><audio id="hakkaAudio" controls hidden></audio></div>
+      <div class="button-row subtitle-controls"><label for="dualLineLength">雙字幕每行字數<select id="dualLineLength" aria-label="雙字幕每行字數">${Array.from({length:13},(_,index)=>index+6).map(size=>`<option value="${size}" ${size===state.dualLineLength?'selected':''}>${size} 字</option>`).join('')}</select></label><button class="btn utility-button" id="formatSubtitleLines" type="button">每行字數編排</button><audio id="hakkaAudio" controls hidden></audio></div>
       <div id="speechStatus" class="small-note" aria-live="polite"></div>
-      ${field('雙字幕（每句最多 12 字一組）','dualSubtitle',state.dualSubtitle || '','依客語漢字與拼音產生；每組漢字下方顯示對應拼音',8,true)}
+      ${field('雙字幕（每行 6–18 字）','dualSubtitle',state.dualSubtitle || '','依客語漢字與拼音產生；可選每行字數後重新編排',8,true)}
     </section>
     <section class="panel section-panel" id="section-romanization" role="tabpanel">
       <div class="panel-head"><div><h2>C　域外對音</h2><p class="muted">整理送入 Suno 的客語拼音對音稿。</p></div><span class="tag">海陸腔</span></div>
@@ -81,6 +83,7 @@
   const fields = ['poem','topic','mandarin','hakka','pinyin','sunoRomanization','creator','title','dualSubtitle','sunoLyrics'];
   const bind = (id, keyName = id) => { const el = $('#'+id); if (el) { el.value = state[keyName] || ''; el.addEventListener('input', () => { state[keyName] = el.value; save(); }); } };
   fields.forEach(id => bind(id));
+  $('#dualLineLength').addEventListener('change', event => { state.dualLineLength = Number(event.target.value); save(); });
   const lyricsHakkaField = $('#hakkaLyrics'), pronunciationHakkaField = $('#hakka');
   lyricsHakkaField.value = state.hakka;
   lyricsHakkaField.addEventListener('input', () => { state.hakka = lyricsHakkaField.value; pronunciationHakkaField.value = state.hakka; save(); });
@@ -146,7 +149,8 @@
     catch(error){ showWorkflowMessage(1,error.message,true); } finally { loadingButton(button,false,step1Label); }
   });
   let pronunciationUnits = [];
-  function renderDualSubtitles(lines = null) {
+  function renderDualSubtitles(lines = null, maxLineLength = Number($('#dualLineLength')?.value) || state.dualLineLength || 12) {
+    maxLineLength = Math.max(6, Math.min(18, Number.parseInt(maxLineLength, 10) || 12));
     if (lines) pronunciationUnits = lines;
     const hanziLines = $('#hakka').value.split(/\r?\n/);
     const pinyinLines = $('#pinyin').value.split(/\r?\n/);
@@ -172,23 +176,35 @@
             return;
           }
           const size = [...unit.hanzi].length;
-          if (groupH && count + size > 12) { groups.push([groupH, groupP]); groupH = ''; groupP = ''; count = 0; }
+          if (groupH && count + size > maxLineLength) { groups.push([groupH, groupP]); groupH = ''; groupP = ''; count = 0; }
           groupH += unit.hanzi; groupP += `${groupP ? ' ' : ''}${unit.pinyin}`; count += size;
           if ([...unit.hanzi].some(ch => sentenceEnd.test(ch))) { groups.push([groupH,groupP]); groupH = ''; groupP = ''; count = 0; }
         });
         if (groupH) groups.push([groupH, groupP]);
       } else {
-        const isPunctuation = char => /[。！？!?；;，,、\s]/.test(char);
-        const totalChars = hanzi.filter(char => !isPunctuation(char)).length;
+        const isPunctuation = char => /[。！？!?；;，,、]/.test(char);
+        const isCountedChar = char => !/\s/.test(char);
+        const totalChars = hanzi.filter(char => isCountedChar(char) && !isPunctuation(char)).length;
         let consumedChars = 0, consumedSyllables = 0, cursor = 0;
         groups = [];
         while (cursor < hanzi.length) {
-          let end = Math.min(cursor + 12, hanzi.length);
-          const sentenceBreak = hanzi.findIndex((char, index) => index >= cursor && index < end && sentenceEnd.test(char));
-          if (sentenceBreak >= 0) end = sentenceBreak + 1;
+          let end = cursor, lineChars = 0;
+          while (end < hanzi.length) {
+            const char = hanzi[end];
+            const charSize = isCountedChar(char) ? 1 : 0;
+            if (lineChars && lineChars + charSize > maxLineLength) break;
+            lineChars += charSize;
+            end += 1;
+            if (sentenceEnd.test(char)) break;
+          }
+          // Keep punctuation attached to the text before it, even if that adds one character.
+          while (end < hanzi.length && /[，,、]/.test(hanzi[end])) {
+            if (isCountedChar(hanzi[end])) lineChars += 1;
+            end += 1;
+          }
           if (end <= cursor) end = cursor + 1;
           const chunk = hanzi.slice(cursor, end);
-          const chunkChars = chunk.filter(char => !isPunctuation(char)).length;
+          const chunkChars = chunk.filter(char => isCountedChar(char) && !isPunctuation(char)).length;
           consumedChars += chunkChars;
           const syllableEnd = consumedChars >= totalChars ? py.length : Math.round(consumedChars / Math.max(totalChars, 1) * py.length);
           groups.push([chunk.join(''), py.slice(consumedSyllables, syllableEnd).join(' ')]);
@@ -202,6 +218,10 @@
     save();
   }
   ['hakka','pinyin'].forEach(id => $('#'+id).addEventListener('input', () => renderDualSubtitles()));
+  $('#formatSubtitleLines').addEventListener('click', () => {
+    renderDualSubtitles(null, Number($('#dualLineLength').value));
+    toast(`已依每行 ${$('#dualLineLength').value} 字重新編排雙字幕`);
+  });
   document.addEventListener('click', async event => {
     const button = event.target.closest?.('[data-clear],[data-copy],[data-paste]');
     if (!button) return;
@@ -233,31 +253,6 @@
       if(!response.ok) throw new Error(); if(speechUrl) URL.revokeObjectURL(speechUrl); speechUrl=URL.createObjectURL(await response.blob()); player.src=speechUrl; player.playbackRate=ttsPlaybackRate; player.hidden=false; status.textContent='朗讀音訊已產生。'; await player.play();
     } catch { status.textContent='朗讀服務連線失敗，請稍後重試。'; }
   }));
-  $('#readHakka').addEventListener('click', async () => {
-    const text = $('#hakka').value.trim();
-    const status = $('#speechStatus'); const player = $('#hakkaAudio');
-    if (!text) return toast('請先輸入海陸客語漢字');
-    if ([...text].length > 300) return toast('單次最多朗讀 300 字，請分段朗讀');
-    status.textContent = '正在向 Gohakka 請求朗讀…';
-    try {
-      const response = await fetch('/api/tts', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({text, accent:'hailu', input_type:'hanzi'}),
-      });
-      const contentType = response.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        const message = await response.json();
-        status.textContent = message.message || '朗讀服務暫不可用。'; return;
-      }
-      if (!response.ok) throw new Error('request failed');
-      if (speechUrl) URL.revokeObjectURL(speechUrl);
-      speechUrl = URL.createObjectURL(await response.blob());
-      player.src = speechUrl; player.playbackRate = ttsPlaybackRate; player.hidden = false; status.textContent = '朗讀音訊已產生。';
-      await player.play();
-    } catch {
-      status.textContent = '朗讀服務連線失敗，請稍後重試。';
-    }
-  });
   $('#autoAnnotate').addEventListener('click', async () => {
     const text = $('#hakka').value;
     if (!text.trim()) return toast('請先輸入海陸客語漢字');

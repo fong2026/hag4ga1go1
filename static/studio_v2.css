@@ -41,6 +41,9 @@
 .studio-v2 .work-card .detail-pre{max-height:180px;overflow:auto}
 .studio-v2 .small-note{font-size:12px;color:var(--muted);line-height:1.6}
 .studio-v2 .button-row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.studio-v2 .subtitle-controls{align-items:center}
+.studio-v2 .subtitle-controls label{display:flex;align-items:center;gap:8px;font-weight:700}
+.studio-v2 .subtitle-controls select{width:auto;min-width:88px;padding:8px 10px}
 .studio-v2 .paired-columns>.panel,.studio-v2 .paired-columns>.action-column{display:flex;flex-direction:column;min-width:0}
 .studio-v2 .column-actions{display:flex;width:100%;margin-top:auto;padding-top:14px}
 .studio-v2 .column-action-button{display:flex;align-items:center;justify-content:center;flex:1;width:100%;min-height:48px;margin:0;padding:12px 16px;border-radius:999px;font-size:15px;line-height:1.35}

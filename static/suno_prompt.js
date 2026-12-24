@@ -1,5 +1,4 @@
 (() => {
-  const FEEDBACK_KEY = 'hakkaSunoFeedback.v1';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   class HakkaSunoPromptBuilder {
@@ -120,10 +119,6 @@
         ${categories}
         <div id="promptWarnings" aria-live="polite"></div>
         <div class="field"><label for="sunoPrompt">Suno Style Prompt</label><textarea id="sunoPrompt" rows="3" maxlength="200" spellcheck="false"></textarea><div class="prompt-meter" id="promptMeter" aria-live="polite"></div><div class="field-tools"><button class="btn utility-button" type="button" data-clear="sunoPrompt">清空</button><button class="btn utility-button" id="copySunoPrompt" type="button" data-copy="sunoPrompt">複製</button><button class="btn utility-button" type="button" data-paste="sunoPrompt">貼上</button></div></div>
-        <div class="button-row prompt-actions">
-          <button class="btn ghost" type="button" data-rating="natural">👍 咬字自然</button>
-          <button class="btn ghost" type="button" data-rating="stumbles">👎 容易倒字</button>
-        </div>
         <section class="lyrics-template-layout" aria-label="歌詞結構範本與填寫指南">
           <div class="field lyrics-template-editor"><label for="lyricsTemplate">歌詞結構範本</label><textarea id="lyricsTemplate" rows="14" spellcheck="false"></textarea><div class="field-tools"><button class="btn utility-button" type="button" data-clear="lyricsTemplate">清空</button><button class="btn utility-button" id="copyLyricsTemplate" type="button" data-copy="lyricsTemplate">複製</button><button class="btn utility-button" type="button" data-paste="lyricsTemplate">貼上</button></div></div>
           <aside class="lyrics-structure-guide"><h3>結構標籤與填寫指南</h3><p class="guide-intro"><strong>時間提示：</strong>以全曲約 3:00～3:30 為參考：前奏 5～10 秒、主歌各 30～35 秒、導歌 15～20 秒、副歌各 30～35 秒、間奏 10～15 秒、尾奏 15～20 秒。這些是估算範圍，實際長度會因速度、歌詞量及 Suno 生成結果而異；可在 Suno 的 Duration 設定調整全曲長度。</p><p class="guide-intro"><strong>建議材料：</strong>歌詞主題、場景、人物、心境、情節轉折、核心情感，以及間奏樂器提示。</p>
@@ -144,7 +139,6 @@
         this.updateMeter(event.target.value);
         this.onChange({prompt:event.target.value, lyricsTemplate:this.lyricsTemplate(), tagIds:[...this.selectedTagIds], dialectId:this.selectedDialectId, tags:this.selectedTags()});
       });
-      this.container.querySelectorAll('[data-rating]').forEach(button => button.addEventListener('click', () => this.saveFeedback(button.dataset.rating)));
     }
 
     toggle(id) {
@@ -272,16 +266,6 @@
       this.container.querySelector('#promptWarnings').innerHTML = warnings.join('');
     }
 
-    saveFeedback(rating) {
-      let records = [];
-      try { records = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || '[]'); if (!Array.isArray(records)) records = []; } catch { records = []; }
-      records.push({rating, tagIds:[...this.selectedTagIds], dialectId:this.selectedDialectId, createdAt:new Date().toISOString()});
-      localStorage.setItem(FEEDBACK_KEY, JSON.stringify(records.slice(-100)));
-      const feedback = rating === 'natural' ? '已記錄「咬字自然」回饋。' : '已記錄「容易倒字」回饋。';
-      const warnings = this.conflicts().map(message => `<div class="status-note pending">${esc(message)}</div>`);
-      warnings.push(`<div class="status-note">${feedback}資料只保存在這台裝置。</div>`);
-      this.container.querySelector('#promptWarnings').innerHTML = warnings.join('');
-    }
   }
 
   window.HakkaSunoPromptBuilder = HakkaSunoPromptBuilder;
